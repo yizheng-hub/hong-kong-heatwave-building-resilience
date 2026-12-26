@@ -1,4 +1,6 @@
-# Results
+# Earlier release: results
+
+See the [analysis guide](../revision/README.md) for the current BERI and population exposure calculations.
 
 - `building_event_outcomes/` contains one accepted building-level Parquet table for each of the eight assessment events.
 - `analysis/` contains cross-event, city, recovery and screening summaries.

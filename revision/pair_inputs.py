@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from workspace_paths import RUN, historical, long_path
 from replay import EVENTS
+from residential_exposure import YEARS, save_rooms
 
 
 def read(p):
@@ -115,7 +116,7 @@ def metrics(row, lookup, sp, commercial):
     return row
 
 
-def housing(tag, pool, fresh_root):
+def housing(tag, pool, fresh_root, rooms=None):
     designs = pd.read_csv(RUN / "review201/annual_support.csv")
     deps = pd.read_csv(RUN / "review201/dependencies.csv", dtype={"event": str})
     deps = deps.query("event==@tag and domain=='residential' and condition=='main'").set_index("label")
@@ -170,7 +171,13 @@ def housing(tag, pool, fresh_root):
                     return None
                 item = reviews[label] if sc == "HW_RATED" else read(p.with_suffix(".audit17"))["extra"]
                 assert item["temperature_review"] and item["key"] == a["key"]
-            return series(p, a["key"], fresh_root)
+            data = series(p, a["key"], fresh_root)
+            if sc == "HW_O24_SYNC" and rooms is not None:
+                off = data["off"].astype(bool)
+                rooms[u.pid, u.floor, u.slot, u.arm] = np.stack(
+                    [data[z][off][:, [0, 6]] for z in ("LIVING", "BEDROOM")], axis=1
+                )
+            return data
 
         p = path("HW_RATED")
         if not p.exists():
@@ -229,7 +236,10 @@ def rebuild(out, fresh_root=None):
                 source = RUN / "review203c36/groups44.csv"
                 key = "case"
             else:
-                frame = housing(tag, pool, fresh_root)
+                rooms = {} if int(tag) in YEARS else None
+                frame = housing(tag, pool, fresh_root, rooms)
+                if rooms is not None:
+                    save_rooms(out, YEARS[int(tag)], rooms)
                 source = RUN / f"review203_effect/support31/{tag}.csv"
                 key = "label"
             ref = pd.read_csv(source, dtype={"event": str})

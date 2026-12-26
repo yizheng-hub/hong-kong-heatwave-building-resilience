@@ -45,7 +45,10 @@ def check(pairs=None):
         )
         print("All events", counts.BERI.count())
         if pairs is not None:
+            from residential_exposure import verify
+
             shutil.copytree(result, pairs / "maps")
+            verify(pairs)
 
 
 if __name__ == "__main__":

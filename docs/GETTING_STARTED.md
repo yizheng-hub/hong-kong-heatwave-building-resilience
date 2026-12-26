@@ -1,4 +1,6 @@
-# Getting started
+# Earlier release: installation and figures
+
+For the current BERI and residential exposure calculations, use the [analysis guide](../revision/README.md). The instructions below cover the earlier inventory and its separate set of 23 figures.
 
 ## Requirements
 
@@ -25,7 +27,7 @@ python src/run_pipeline.py --check-only
 python src/run_pipeline.py
 ```
 
-The check verifies the eight event files, the 540-estate population comparison, all five annual-energy calibration groups, Hong Kong time formatting, and the complete figure-cell order. The full run clears stale PNGs from `output/figures/`, executes `plot/plot.ipynb`, requires exactly 23 new PNGs, refreshes the field dictionary and computes SHA-256 checksums for the redistributable repository files. Full-local inventory checks and accepted-result hashes cover the large local-only inputs and solver trees.
+The check verifies the eight event files, the 540-estate population comparison, the five annual-energy comparison groups, Hong Kong time formatting, and the complete figure-cell order. The full run clears stale PNGs from `output/figures/`, executes `plot/plot.ipynb`, requires exactly 23 new PNGs, refreshes the field dictionary and computes SHA-256 checksums for the redistributable repository files. Full-local inventory checks and accepted-result hashes cover the large local-only inputs and solver trees.
 
 No EnergyPlus executable is called by this workflow.
 

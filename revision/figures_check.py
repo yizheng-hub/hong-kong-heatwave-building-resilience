@@ -19,7 +19,7 @@ args = parser.parse_args()
 with tempfile.TemporaryDirectory() as td:
     project = Path(td) / c.name / "revision"
     src = project / "Source_data"
-    shutil.copytree(v / "Source_data", src, ignore=shutil.ignore_patterns("Rendered", "__pycache__"))
+    shutil.copytree(v / "Source_data", src, ignore=shutil.ignore_patterns("Rendered", "plots", "__pycache__"))
     if args.results:
         import pandas as pd
 
@@ -31,7 +31,16 @@ with tempfile.TemporaryDirectory() as td:
         updated = pd.read_parquet(args.results / "maps/0085.parquet")
         pd.testing.assert_index_equal(stock.index, updated.index)
         stock[updated.columns] = updated
+        burden = pd.read_parquet(args.results / "residential_burden.parquet")
+        pd.testing.assert_index_equal(stock.index, burden.index)
+        stock["0085_pop_Kh"] = burden.person_Kh
         stock.to_parquet(data / "stock85.parquet")
+        exposure = pd.read_csv(args.results / "residential_exposure.csv").query("year == 2022")
+        windows = pd.read_csv(data / "windows.csv").set_index(["domain", "high"])
+        latest = exposure.set_index(["domain", "high"]).loc[windows.index]
+        windows["person_Kh"] = latest.resident_person_Kh
+        windows["Kh_person"] = latest.resident_Kh
+        windows.to_csv(data / "windows.csv")
     out = src / "Rendered"
     out.mkdir(exist_ok=False)
     ppt = Path(td) / r.parent.name / r.name / "Figures"
@@ -54,6 +63,12 @@ with tempfile.TemporaryDirectory() as td:
             flush=True,
         )
         res.check_returncode()
+    # The service analysis also supplies the cross-event stability panel.
+    service = src / "Figure_source_data/Service_sensitivity"
+    subprocess.run([sys.executable, "-B", service / "plot.py"], cwd=td, check=True)
+    for name in ("S14", "S23", "S24"):
+        for extension in (".png", ".pdf"):
+            shutil.copyfile(service / "plots" / (name + extension), out / (name + extension))
     same = []
     diff = []
     for p in (r / "Figures").glob("*/*.png"):
@@ -68,5 +83,6 @@ with tempfile.TemporaryDirectory() as td:
                 else diff
             ).append(p.name)
     print("matched", len(same), "mismatch", diff, "pdf", len(list(out.glob("*.pdf"))))
-    if diff or len(same) != 31 or {p.stem for p in out.glob("*.pdf")} != {Path(n).stem for n in same}:
+    expected = {f"Fig{i}" for i in range(1, 10)} | {f"S{i}" for i in range(1, 25)}
+    if diff or {Path(n).stem for n in same} != expected or {p.stem for p in out.glob("*.pdf")} != expected:
         raise ValueError("Incomplete or changed figure set")

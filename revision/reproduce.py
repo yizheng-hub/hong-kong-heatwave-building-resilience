@@ -5,6 +5,7 @@ from itertools import combinations
 import hashlib
 import numpy as np
 import pandas as pd
+from residential_exposure import verify
 
 if not __debug__:
     raise RuntimeError("Run without -O")
@@ -40,3 +41,5 @@ a = pd.read_csv(data/"scores.csv.gz",float_precision="round_trip")
 assert len(a)==215610
 np.testing.assert_allclose(a[list("NCOR")].mean(axis=1),a.BERI,rtol=1e-10,atol=1e-10)
 print("2022 scored components",len(a))
+
+verify()

@@ -1,15 +1,19 @@
 # Data availability and redistribution boundary
 
-The complete local project root contains the provider inputs actually used by the production chain, the necessary generated intermediates, compiled physical inputs, accepted solver records and accepted results. The private GitHub repository intentionally contains only the redistributable subset of this same directory tree.
+## Building resilience and residential exposure
 
-## Included in the Git repository
+The [analysis inputs](../revision/Source_data/Figure_source_data/) include design-level aggregates across eight events, eligible 2022 component scores without spatial identifiers, simulated room occupancy and temperature for the four complete residential outages, and population weights grouped by building type and floor position. The [analysis guide](../revision/README.md) describes how to reproduce the scores and the exposure comparison. Recreating individual spatial layers and the full set of figures requires the local project data.
+
+## Earlier release
+
+The following files accompany the earlier inventory and analysis.
 
 - Prepared building-component and spatial-link tables.
 - Prepared map boundaries and simplified road context used by the figures.
 - Accepted building-event outcomes for all eight assessment events.
 - Compact panel source tables, cross-event analyses and validation summaries.
-- The full editable plotting notebook and all final PNG figures.
-- The compact accepted eight-event review archive and immutable audit receipts.
+- The editable plotting notebook and its 23 PNG figures.
+- The eight-event results archive and checks used by the validation scripts.
 
 ## Original inputs
 
@@ -23,6 +27,6 @@ The complete local project root contains the provider inputs actually used by th
 - Original provider files whose redistribution conditions are source-specific or whose archives are impractically large for Git.
 - Manuscript or Supplementary Information files.
 
-The absence of these provider-controlled or very large files from GitHub does not prevent regeneration of the published analysis and figures. It does mean that a GitHub-only run begins from accepted derived simulation outputs rather than rerunning the physical solver. The complete local root retains the full current physical record and can be checked with `--full-local`.
+For the earlier release, the repository includes the derived outputs needed to regenerate the figures. The complete local dataset supports the additional `--full-local` checks.
 
 Consult `SOURCE_AND_LICENSES.csv`, `PROJECT_CONTENTS.csv` and `../data/SOURCE_MANIFEST.csv` before redistributing third-party material.

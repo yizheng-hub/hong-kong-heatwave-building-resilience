@@ -93,3 +93,23 @@ result/smoke_test/
 !/revision/check_restart.py
 !/revision/migrate.py
 !/revision/test_migrate.py
+
+# Local verification reports. Keep only the four inputs needed by the original workflow.
+/docs/LOCAL_CONTENT_INVENTORY.json
+/docs/audit/*
+!/docs/audit/accepted_figure_sha256.csv
+!/docs/audit/production_protocol/
+/docs/audit/production_protocol/*
+!/docs/audit/production_protocol/final_verification.json
+!/docs/audit/production_protocol/lockbox_prediction_rules.json
+!/docs/audit/production_protocol/original_run_configs/
+/docs/audit/production_protocol/original_run_configs/*
+!/docs/audit/production_protocol/original_run_configs/completion_approval.user.json
+/result/population_revision_comparison/
+/result/validation/population_revision_promotion.json
+
+# Reproducible residential heat exposure
+!/revision/residential_exposure.py
+!/revision/Source_data/Figure_source_data/residential_exposure.csv
+!/revision/Source_data/Figure_source_data/room_occupancy.npz
+!/revision/Source_data/Figure_source_data/resident_weights.csv

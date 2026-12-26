@@ -1,4 +1,6 @@
-# Workflow
+# Earlier release: workflow
+
+For the current scoring method and residential exposure data, see the [analysis guide](../revision/README.md).
 
 ## Scientific data flow
 
@@ -7,13 +9,13 @@
 3. **Source-adjacent preparation** — `intermediate/source_derived/` contains generated census mappings, address mappings, boundaries and prepared weather series. The five semantic stage scripts are under `src/workflows/stages/`.
 4. **Compiled physical inputs** — `intermediate/compiled_simulation_inputs/` preserves the frozen lockbox and mechanism IDF/EPW/schedule inputs. Open-event compilation and retained upstream records are under `intermediate/simulation_outputs/upstream/`.
 5. **Physical outputs** — accepted solver records are under `intermediate/simulation_outputs/`. The complete local root retains these records; GitHub omits them because of size.
-6. **Accepted production outputs** — `result/accepted/` is the unpacked final completion tree verified against the original production receipt. `result/building_event_outcomes/`, `result/analysis/`, `result/validation/` and `result/figure_source_data/` are the compact manuscript-aligned analysis products.
+6. **Accepted production outputs** — `result/accepted/` is the unpacked final completion tree verified against the original production receipt. `result/building_event_outcomes/`, `result/analysis/`, `result/validation/` and `result/figure_source_data/` contain the earlier analysis products.
 7. **Figures** — `plot/plot.ipynb` reads the compact included inputs and generates six main and seventeen supplementary PNG figures. Every figure is implemented in one complete notebook cell.
 8. **Audit artifacts** — validation checks result hashes, row counts, code locks, HKT formatting, figure-cell order and accepted PNG hashes. The full local mode also checks source, compiled-input, solver-output and runtime inventories.
 
 ## Reproduction levels
 
-### Manuscript-aligned analysis and figures
+### Analysis and figures for the earlier inventory
 
 ```bash
 python src/run_pipeline.py
@@ -44,8 +46,7 @@ python src/workflows/stages/build_building_response_and_exposure.py --prepare-in
 This chain is solver-free. It reproduces 341,153 source footprints, 283,296
 residential/mixed-use contextual records and the accepted 330,761-building
 candidate membership (251,838 residential, 49,110 commercial and 29,813
-mixed-use buildings). The unresolved floor-model holdout gate remains reported
-as failed and is not hidden by the successful cohort reproduction.
+mixed-use buildings). The floor model failed the held-out test.
 
 The complete post-processing run uses preserved physical outputs and a blank
 result directory. First activate the current official-source population rebuild,
@@ -58,15 +59,11 @@ python src/validation/compare_results.py --generated result/population_revision_
 python src/data_preparation/promote_population_revision.py --source-root result/population_revision_run
 ```
 
-The post-processing audit records zero EnergyPlus calls. The strict field-level
-audit confirms that all non-population physical outcomes are unchanged; expected
-differences are confined to population weights and their derived exposure and
-screening quantities. Project-path and source-provenance fields may also differ
-after consolidation.
+The population analysis uses existing simulation outputs. Population weights affect exposure and screening quantities.
 
 ### Physical rebuild
 
-The physical workflow is retained for auditability and future reruns. Source preparation is implemented by the five scripts in `src/workflows/stages/`; eight-event compilation/execution is implemented by `src/utils/e8_open6_prepare.py`, `src/workflows/run_g4a_local.py`, `src/workflows/run_e8_local.py` and `src/workflows/run_e8_completion.py`. These entry points have explicit resource and approval gates. Consult each command's `--help` before use. A physical rebuild is not part of the default figure workflow and was not invoked during repository consolidation.
+The physical workflow is retained for auditability and future reruns. Source preparation is implemented by the five scripts in `src/workflows/stages/`; eight-event compilation/execution is implemented by `src/utils/e8_open6_prepare.py`, `src/workflows/run_g4a_local.py`, `src/workflows/run_e8_local.py` and `src/workflows/run_e8_completion.py`. These entry points have explicit resource and approval gates. Consult each command's `--help` before use. The figure workflow uses the existing simulation outputs.
 
 ## Synchronized interruption clock
 
