@@ -1,5 +1,9 @@
 # Hong Kong heatwave building resilience
 
+See [revision](revision/README.md) for the revised BERI analysis and reproducible inputs. The sections below describe the original release.
+
+## Original release
+
 This is the current project root for the citywide assessment of heatwave-related electricity demand, cooling-service shortfalls, indoor overheating and recovery across Hong Kong's building stock. The complete local folder contains the original/provider inputs, frozen configurations, current code, necessary intermediate files, accepted solver records, accepted results, panel data and all 23 final PNG figures.
 
 The private GitHub repository is the redistributable mirror of this same project tree. It includes code, configuration, compact prepared inputs, manuscript-aligned result tables, panel data, the editable plotting notebook, final figures and the compact accepted-results archive. Large solver records, the EnergyPlus installation and provider-controlled original data remain in the complete local root and are intentionally ignored by Git; their identities and locations are documented in `data/SOURCE_MANIFEST.csv` and `docs/PROJECT_CONTENTS.csv`.

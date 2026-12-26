@@ -53,3 +53,21 @@ intermediate/verification_temp/
 output/logs/
 result/verification_run/
 result/smoke_test/
+
+# Local research archives and private editorial material
+/local_workspace/
+/revision/*
+!/revision/README.md
+!/revision/reproduce.py
+!/revision/Source_data/
+/revision/Source_data/*
+!/revision/Source_data/Figure_source_data/
+/revision/Source_data/Figure_source_data/*
+!/revision/Source_data/Figure_source_data/stages207.csv
+!/revision/Source_data/Figure_source_data/scores.csv.gz
+!/revision/Research_analysis/
+/revision/Research_analysis/**
+!/revision/Research_analysis/BERI218/
+!/revision/Research_analysis/Screening217/
+!/revision/Research_analysis/BERI218/*.py
+!/revision/Research_analysis/Screening217/*.py

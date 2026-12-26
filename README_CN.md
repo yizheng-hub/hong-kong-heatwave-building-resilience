@@ -1,5 +1,9 @@
 # 香港热浪建筑能源服务韧性项目
 
+返修版 BERI 数据与复算入口见 [revision](revision/README.md)。本地迁移说明见 revision/LOCAL.md。
+
+## 初稿版本说明
+
 这是香港热浪建筑韧性研究唯一的现行项目根目录。完整本地文件夹包含原始/提供方输入、冻结配置、现行代码、必要中间文件、已验收求解记录、全部正式结果、Panel数据和23张最终PNG图片。
 
 同名private GitHub仓库是这一目录的可再分发镜像：包含代码、配置、紧凑准备数据、论文对齐结果表、Panel数据、完整绘图Notebook、最终图片和紧凑验收结果包。大型求解记录、EnergyPlus安装以及受提供方约束的原始数据只保留在本地完整根目录，并由`data/SOURCE_MANIFEST.csv`和`docs/PROJECT_CONTENTS.csv`记录。
