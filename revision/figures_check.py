@@ -14,11 +14,24 @@ v = c / "revision"
 r = c.parent / "hong-kong-heatwave-manuscript/revised"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--geo-python", required=True, type=Path)
+parser.add_argument("--results", type=Path)
 args = parser.parse_args()
 with tempfile.TemporaryDirectory() as td:
     project = Path(td) / c.name / "revision"
     src = project / "Source_data"
     shutil.copytree(v / "Source_data", src, ignore=shutil.ignore_patterns("Rendered", "__pycache__"))
+    if args.results:
+        import pandas as pd
+
+        data = src / "Figure_source_data"
+        shutil.copyfile(args.results / "stages207.csv", data / "stages207.csv")
+        stock = pd.read_parquet(data / "stock85.parquet")
+        for name in sorted((args.results / "maps").glob("0*.parquet")):
+            shutil.copyfile(name, data / name.name)
+        updated = pd.read_parquet(args.results / "maps/0085.parquet")
+        pd.testing.assert_index_equal(stock.index, updated.index)
+        stock[updated.columns] = updated
+        stock.to_parquet(data / "stock85.parquet")
     out = src / "Rendered"
     out.mkdir(exist_ok=False)
     ppt = Path(td) / r.parent.name / r.name / "Figures"

@@ -27,7 +27,7 @@ def sha(p):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def replay(row):
+def replay(row, solve=None):
     case = row["case"]
     folder = ROOT / case
     if row.get("pilot"):
@@ -62,6 +62,15 @@ def replay(row):
         check = read(folder / f"{i}.checked") if i else None
         v = check["receipt"] if i else zero
         loc = historical(v["temp"])
+        if solve is not None:
+            # Recreate the scheduled return from the preceding SQL, including zero padding.
+            annual = df.copy()
+            if i:
+                cols = ["return" + z for z in area]
+                annual[cols] = 0.0
+                annual.loc[time, cols] = plan
+            schedule = annual.to_csv(index=False, header=False, lineterminator="\n", float_format="%.8g")
+            loc = solve(case, i, v["key"], coupled if i else s, schedule, weather, loc)
         receipt = read(loc / "receipt.json")
         assert receipt["key"] == v["key"]
         for name in ("in.idf", "schedules.csv", "w.epw", "eplusout.sql"):
@@ -74,7 +83,22 @@ def replay(row):
             assert (
                 not schedule[: positions[0], 40:].any() and not schedule[positions[-1] + 1 :, 40:].any()
             )
-        zones, heat = physics.inspect(case, loc)
+        if solve is None:
+            zones, heat = physics.inspect(case, loc)
+        else:
+            data = physics.load(loc)
+            if i:
+                for j, room in enumerate(area):
+                    np.testing.assert_allclose(
+                        data[0]["Other Equipment Convective Heating Rate", "FEEDBACK" + room.upper()],
+                        plan[:, j],
+                        rtol=1e-7,
+                        atol=1e-7,
+                    )
+            zones, heat = physics.inspect(case, loc, data)
+            for z in zones.values():
+                assert z["BDF"] <= 0.01 and z["water"] <= 0.01 and z["max_oversat"] <= 2e-6
+
         for room, z in zones.items():
             for metric in ("err_day", "err_sub", "unsat_J", "kg", "kWh_required", "kWh_released"):
                 np.testing.assert_allclose(
@@ -123,7 +147,7 @@ def replay(row):
             plan = np.maximum(trial, 0)
 
 
-if __name__ == "__main__":
+def cases():
     if not __debug__:
         raise RuntimeError("Run without -O")
     protocol = read(ROOT / "protocol.json")
@@ -136,9 +160,12 @@ if __name__ == "__main__":
     with (RUN / "review203c36/branches44.csv").open() as f:
         source = next(r for r in csv.DictReader(f) if r["case"] == pilot["case"])
     final = read(RUN / "review203c36/control42/pilot43/diagnostic.json")
-    assert (
-        replay(dict(source, pilot=True, cycles=10, candidate="True", last=final["receipt"]["key"])) == 11
-    )
+    return [dict(source, pilot=True, cycles=10, candidate="True", last=final["receipt"]["key"]), *rows]
+
+
+if __name__ == "__main__":
+    pilot, *rows = cases()
+    assert replay(pilot) == 11
     print("Verified office pilot", flush=True)
     from concurrent.futures import ProcessPoolExecutor
 

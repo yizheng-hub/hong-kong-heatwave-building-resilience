@@ -142,6 +142,9 @@ def jobs():
         for receipt in sorted(folder.glob("*.json")):
             arm, case = receipt.stem.split("_", 1)
             yield arm, case, receipt
+    for receipt in sorted(RUN.glob("review203_hot*/pairs0*/results/*.json")):
+        arm, case = receipt.stem.split("_", 1)
+        yield arm, case, receipt
     for row in read("review203c36/branches44.csv"):
         if row["status"] in ("pass", "isolated"):
             yield "Z", row["case"], row["key"]
@@ -152,7 +155,7 @@ def weather_hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check(job):
+def check(job, emit=None):
     arm, case, expected = job
     if isinstance(expected, Path):
         expected = json.loads(expected.read_bytes())["key"]
@@ -179,6 +182,8 @@ def check(job):
     actual = hashlib.sha256(("primary" + s + schedule + weather_hash(w) + ENGINE).encode()).hexdigest()
     if expected != actual:
         raise ValueError((arm, case, expected, actual))
+    if emit is not None:
+        emit(case, 0, actual, s, schedule, w, None)
     return actual
 
 
@@ -194,12 +199,12 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O")
     todo = list(jobs())
-    assert len(todo) == 14841
+    assert len(todo) == 14857
     keys = set()
     with ProcessPoolExecutor(max_workers=6) as pool:
         for i, key in enumerate(pool.map(check, todo, chunksize=4), 1):
             keys.add(key)
             if i % 500 == 0:
                 print(i, flush=True)
-    assert len(keys) == 14841
+    assert len(keys) == 14857
     print("Verified", len(keys))

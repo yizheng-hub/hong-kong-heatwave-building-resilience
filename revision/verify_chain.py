@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from workspace_paths import CODE, BACKUP
 
 
@@ -30,11 +31,15 @@ def main():
 
     run("../src/check_inputs.py", "--full-local", python=geo)
     run("stock_check.py", python=geo)
-    run("upstream_check.py", python=geo)
+    run("spatial_inputs.py", python=geo)
     run("replay.py", "verify")
-    for name in ("regenerate", "feedback_check", "results_check", "map_check", "reproduce"):
+    run("continue_feedback.py", "verify")
+    for name in ("regenerate", "check_restart", "reproduce"):
         run(name + ".py")
-    run("figures_check.py", "--geo-python", geo)
+    with tempfile.TemporaryDirectory() as td:
+        results = Path(td) / "results"
+        run("results_check.py", "--output", results)
+        run("figures_check.py", "--geo-python", geo, "--results", results)
     run("Internal_review/verify.py")
 
 

@@ -24,7 +24,7 @@ def compare(left, right):
         pd.testing.assert_frame_equal(pd.read_csv(left), pd.read_csv(right), rtol=1e-10, atol=1e-10)
 
 
-def check(tmp):
+def check(tmp, repaired=None, model=None):
     paths = []
     with (CODE / "data/SOURCE_MANIFEST.csv").open(encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
@@ -53,6 +53,16 @@ def check(tmp):
     def run(folder, script):
         subprocess.run([sys.executable, "-B", script], cwd=folder, check=True, stdout=subprocess.DEVNULL)
 
+    import raw_links
+
+    raw_links.hours(tmp)
+    model = (
+        model
+        or CODE
+        / "intermediate/verification/clean_chain/model_inputs/all_sector_building_model_inputs.parquet"
+    )
+    repaired = repaired or CODE / "intermediate/prepared_stock/source/building_stock_repaired.geoparquet"
+    raw_links.buildings(tmp, repaired, model)
     first = tmp / "02_Revision_A"
     stage(
         source / "prepare.py",
@@ -74,6 +84,8 @@ def check(tmp):
         RUN / "stock/stock.py",
         stock,
         {
+            "I/'prepared_stock/building_component_map.parquet'": "D.parents[1]/'building_component_map.parquet'",
+            "I/'prepared_stock/building_hourly_component_map.parquet'": "D.parents[1]/'building_hourly_component_map.parquet'",
             "I=A.parent/'hong-kong-heatwave-building-resilience/intermediate'": f"I=Path({str(CODE/'intermediate')!r})",
             "p.relative_to(A.parent)": "p.relative_to(A.parent if p.is_relative_to(A.parent) else I.parent.parent)",
         },
@@ -88,12 +100,19 @@ def check(tmp):
     stage(
         RUN / "weather/build.py",
         weather,
-        {"R=O.parents[1]/'hong-kong-heatwave-building-resilience'": f"R=Path({str(CODE)!r})"},
+        {
+            "R/'intermediate/source_derived/weather/polyu_hourly_weather_hko_anchored.parquet'": "O.parents[1]/'polyu_hourly_weather_hko_anchored.parquet'",
+            "R/'intermediate/simulation_outputs/upstream/01_inputs/hourly_weather'": "O.parents[1]",
+            "R=O.parents[1]/'hong-kong-heatwave-building-resilience'": f"R=Path({str(CODE)!r})",
+        },
     )
     stage(
         RUN / "weather/full.py",
         weather,
-        {"R.parent/'02_Revision_A/X1_events.csv'": "O.parents[1]/'02_Revision_A/X1_events.csv'"},
+        {
+            "R/'intermediate/simulation_outputs/upstream/01_inputs/hourly_weather'": "O.parents[1]",
+            "R.parent/'02_Revision_A/X1_events.csv'": "O.parents[1]/'02_Revision_A/X1_events.csv'",
+        },
     )
     for name in ("additional.py", "nasa_20230630_20230708.json"):
         shutil.copyfile(RUN / "weather" / name, weather / name)

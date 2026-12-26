@@ -74,8 +74,10 @@ def catalog(run, overflow):
             raise ValueError(folder)
         for p in paths:
             add("feedback", p.parent, p.parent.name)
+    for path in run.glob("review203_hot*/pairs0*/packs/*.zip"):
+        add("supplement", path, path.stem)
     ids = sorted(f"{group} {key}" for key, (group, _) in cases.items())
-    if digest("\n".join(ids).encode()) != "cf7c31bad8d8100267c0b36d7eaac2c5e30d0507e762054385bc23e944f2df20":
+    if digest("\n".join(ids).encode()) != "c7d8e2860a155e7e9d581f989166eb079760c5b3547986e461d7477a939f61d8":
         raise ValueError("Incomplete or changed experiment catalog")
     return cases
 

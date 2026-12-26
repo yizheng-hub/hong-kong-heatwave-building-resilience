@@ -22,7 +22,7 @@ def compare(x, path):
     )
 
 
-def check(tmp):
+def check(tmp, fresh_root=None):
     os.chdir(RUN)
     annual = RUN / "review203_final/annual.py"
     text = annual.read_text(encoding="utf8").split("d.to_csv(")[0]
@@ -37,19 +37,27 @@ def check(tmp):
         "np.load(v['series'])", "np.load(mapped(original))"
     )
     env = dict(globals())
+    if fresh_root is not None:
+        from fresh_results import fresh
+        from contextlib import nullcontext
+
+        env.update(fresh=fresh, fresh_root=fresh_root, nullcontext=nullcontext)
+        text = text.replace(
+            "np.load(mapped(original))",
+            "nullcontext(fresh(fresh_root,v,f'{r.pid}__middle__ANNUAL__{r.slot}'))",
+        )
     exec(compile(text, str(annual), "exec"), env)
     compare(env["d"].rename_axis("month").reset_index(), annual.parent / "annual_keys.csv")
+    env["d"].to_csv(tmp / "annual_keys.csv", index_label="month")
     print("Verified annual aggregates", flush=True)
 
-    script = RUN / "review203_effect/support31.py"
-    text = script.read_text(encoding="utf8").split("events=list(frames)")[0]
-    text = text.replace("out=root/'support31'", "out=tmp/'housing'")
-    exec(compile(text, str(script), "exec"), dict(tmp=tmp))
+    from pair_inputs import rebuild
+
+    pairs = tmp / "pairs"
+    rebuild(pairs, fresh_root)
     housing = []
-    for path in sorted((tmp / "housing").glob("*.csv")):
-        part = pd.read_csv(path)
-        compare(part, script.parent / "support31" / path.name)
-        housing.append(part.assign(event=path.stem))
+    for path in sorted(pairs.glob("0*.csv")):
+        housing.append(pd.read_csv(path).assign(event=path.stem))
     r = pd.concat(housing)
     r["slot"] = r.label.str.rsplit("-", n=1).str[-1].astype(int)
     script = RUN / "review205/check.py"
@@ -62,15 +70,38 @@ def check(tmp):
     text = text.replace("sha(v['series'])", "sha(mapped(v['series']))").replace(
         "np.load(v['series'])", "np.load(mapped(v['series']))"
     )
-    env = dict(__file__=str(script), mapped=mapped)
+    text = text.replace("old/'groups44.csv'", "pairs/'commercial.csv'")
+    env = dict(__file__=str(script), mapped=mapped, pairs=pairs)
+    if fresh_root is not None:
+        env.update(fresh=fresh, fresh_root=fresh_root)
+        text = text.replace(
+            "rated=data(read(mapped(ref.path)))", "rated=fresh(fresh_root,read(mapped(ref.path)),key)"
+        )
+        text = (
+            text.replace("x=data(v)", "x=fresh(fresh_root,v,k)")
+            .replace("loc=mapped(v['temp'])", "loc=fresh_root/v['key']")
+            .replace("base=mapped(z0['temp'])", "base=fresh_root/z0['key']")
+        )
     exec(compile(text, str(script), "exec"), env)
     rows = []
     for case in json.loads((script.parent / "protocol.json").read_bytes())["keys"]:
         if (script.parent / case / "candidate.json").exists():
             rows.extend(env["assess"](case))
     assert len(rows) == 126
-    compare(pd.DataFrame(rows), script.parent / "post.csv")
+    post = pd.DataFrame(rows)
+    if fresh_root is None:
+        compare(post, script.parent / "post.csv")
+    else:
+        pd.testing.assert_frame_equal(
+            post.drop(columns="sql"),
+            pd.read_csv(script.parent / "post.csv").drop(columns="sql"),
+            check_dtype=False,
+            atol=1e-8,
+            rtol=1e-8,
+        )
+    post.to_csv(tmp / "post.csv", index=False)
     c = env["g"].reset_index()
+    c.to_csv(tmp / "post_groups.csv", index=False)
     c["event"] = c.event.astype(int)
     compare(c, script.parent / "post_groups.csv")
     print("Verified commercial feedback and paired groups", flush=True)
@@ -78,6 +109,7 @@ def check(tmp):
     f["event"] = f.event.astype(int)
     cols = "event pid domain floor slot arm area hh B dB DH32 S H Hocc hR four_local N C O R".split()
     assert len(f) == 5200
+    f[cols].assign(event=f.event.map("{:04d}".format)).to_csv(tmp / "stages207.csv", index=False)
     compare(f[cols], CODE / "revision/Source_data/Figure_source_data/stages207.csv")
     for k, b, h in zip("NCOR", [f.B, f.B + f.dB, f.DH32, f.S], [f.H, f.H, f.Hocc, f.hR]):
         np.testing.assert_allclose((h / (h + b)).where(h > 0), f[k], atol=1e-10)
@@ -88,5 +120,17 @@ def check(tmp):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O")
-    with tempfile.TemporaryDirectory() as folder:
-        check(Path(folder))
+    import argparse, map_check
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    if args.output:
+        folder = args.output.resolve()
+        folder.mkdir(parents=True, exist_ok=False)
+        check(folder)
+        map_check.check(folder)
+    else:
+        with tempfile.TemporaryDirectory() as folder:
+            check(Path(folder))
+            map_check.check(Path(folder))

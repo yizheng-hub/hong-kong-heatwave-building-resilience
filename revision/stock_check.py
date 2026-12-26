@@ -61,6 +61,14 @@ def check(root):
             )
         print(name, "OK", flush=True)
 
+    import upstream_check
+
+    upstream_check.check(
+        root,
+        stock / "building_stock_repaired.geoparquet",
+        model / "all_sector_building_model_inputs.parquet",
+    )
+
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:

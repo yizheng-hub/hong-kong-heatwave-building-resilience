@@ -84,3 +84,10 @@ result/smoke_test/
 !/revision/map_check.py
 !/revision/figures_check.py
 !/revision/requirements.txt
+!/revision/raw_links.py
+!/revision/spatial_inputs.py
+!/revision/pair_inputs.py
+!/revision/sql_series.py
+!/revision/continue_feedback.py
+!/revision/fresh_results.py
+!/revision/check_restart.py

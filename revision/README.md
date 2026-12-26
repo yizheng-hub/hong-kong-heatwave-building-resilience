@@ -28,25 +28,30 @@ Use [REPLAY.md](REPLAY.md) for the portable solver entry, case inventory, input 
     conda env create -f environment.lock.yml
     python -m pip install -r revision/requirements.txt
     $geo = conda run -n hk-heatwave-repro python -c "import sys; print(sys.executable)"
-    python -B revision/verify_chain.py --geo-python ($geo | Where-Object { $_.Trim() } | Select-Object -Last 1)
+    $geo = ($geo | Where-Object { $_.Trim() } | Select-Object -Last 1).Trim()
+    python -B revision/verify_chain.py --geo-python $geo
 
-核验按以下顺序执行，出错即停，不调用 EnergyPlus。各阶段可以独立运行。单独运行时，如备份放在其他位置，先设置环境变量 HK_HEATWAVE_BACKUP。地理环境用于前三步和部分绘图。检查使用临时目录或内存，保留原始求解和定稿文件。
+核验按以下顺序执行，出错即停，不调用 EnergyPlus。各阶段可以独立运行。单独运行时，如备份放在其他位置，先设置环境变量 HK_HEATWAVE_BACKUP。地理环境用于输入准备、空间映射和部分绘图。检查使用临时目录或内存，保留原始求解和定稿文件。
 
 | 入口 | 核验范围 |
 |---|---|
 | src/check_inputs.py --full-local | 原稿锁、归档及文件统计。分盘时逐一验证迁移清单与 92,512 个文件的 SHA-256，重复副本只计一次。 |
-| stock_check.py | 从建筑和人口数据重建存量、人口、原型及两张模型输入表。仅执行准备输入分支。 |
-| upstream_check.py | 检查 19 个来源位置、21 个直接输入摘要，重建 13 张准备表、5 张存量表、17 个 EPW 和事件日程。 |
-| replay.py verify | 检查引擎及定稿实验清单的 15,650 组物理输入，包括反馈各轮。 |
-| regenerate.py | 用归档模型函数和行为数据重建 14,841 组基础输入，逐键比对 IDF、年度日程、天气与引擎组成的指纹。保留历史无混合占用的两态规则。 |
-| feedback_check.py | 从原 SQL 复算五区逐轮热量、日与子步误差、回热日程及停止条件。办公先导新增 10 次，2022 年 74 组新增 799 次，另有两组复用初始状态。63 组合格、11 组隔离。 |
-| results_check.py | 核验 120 份年度序列、住宅配对汇总、商业反馈配对和全部 5,200 行分项、缺评与 BERI。 |
+| stock_check.py | 从建筑和人口数据重建存量、人口、原型及两张模型输入表。将新生成的建筑和模型表传给 upstream_check.py。 |
+| upstream_check.py | 从 NASA 小时缓存、HKO 日值、PolyU 气象缓存及 WRF 网格重建八场小时气象、全年 8,760 小时和建筑网格及构件映射。检查 19 个来源位置、21 个直接输入摘要，重建 13 张准备表、5 张存量表、17 个 EPW 和事件日程。 |
+| spatial_inputs.py | 从 HKBFETD v2、几何及用途证据重建用途分类、分层面积、样本范围和 217,308 个构件的足迹及空间关联。 |
+| replay.py verify | 检查引擎及定稿实验清单的 15,666 组物理输入，包括反馈各轮。 |
+| regenerate.py | 用归档模型函数和行为数据重建 14,857 组基础输入，逐键比对 IDF、年度日程、天气与引擎组成的指纹。保留历史无混合占用的两态规则。 |
+| continue_feedback.py verify、check_restart.py | 从原 SQL 复算五区逐轮热量、日与子步误差、回热日程及停止条件。办公先导新增 10 次，2022 年 74 组新增 799 次，另有两组复用初始状态。63 组合格、11 组隔离。 |
+| results_check.py | 核验 120 份年度序列。pair_inputs.py 从已验收轨迹重算住宅和商业配对表，接入商业反馈和全部 5,200 行分项、缺评与 BERI。 |
 | map_check.py、reproduce.py | 逐场比对八张构件评分表，复核八场中位数及定稿统计。 |
-| figures_check.py --geo-python 路径 | 在临时副本从绘图数据和 Fig1.pptx 导出正文 9 图、补充材料 22 图。比对 PNG 的 RGB 像素和 PDF 文件名集合。 |
+| figures_check.py --geo-python 路径 --results 重建结果目录 | 在临时副本从绘图数据和 Fig1.pptx 导出正文 9 图、补充材料 22 图。比对 PNG 的 RGB 像素和 PDF 文件名集合。 |
 | Internal_review/verify.py | 使用本地定稿文档和 PDF 核对图件、审稿意见及引文位置。 |
 
 ### 复现边界
 
-这是分段回放。各段与对应的冻结输入或输出比对，下一段仍读原有归档。需要保存小时气象锚定表、建筑构件映射、行为参数、历次求解 SQL、住宅及商业配对表、实测资料和绘图源表。来源位置检查只确认文件或非空目录存在。已核对的直接输入另有摘要校验。部分历史中间表仍作为起点，未从最上游观测重建所有派生表，也未逐份从 SQL 重建全部常规工况配对。跨机字体、Office 与渲染库可能引起像素差异。PDF 不比较二进制内容。
+保留定稿的事件选取、行为参数、用途与设施证据、人工复核和隔离决定。各阶段在临时目录重建表并与归档比对。生成模拟输入时使用已核对的存量与气象归档。无求解核验用已保存的时间序列、反馈 SQL 和收据，从配对到评分、空间汇总和绘图传递重建结果。辅助绘图数据、实测对照、地图底图和框架图仍需随项目迁移。PDF 只比对文件名集合，跨机字体、Office 与渲染库可能引起像素差异。
 
-实际求解入口见 [REPLAY.md](REPLAY.md)。该入口使用冻结输入。反馈核验以归档 SQL 为依据，不能将新求解结果自动送入下一轮或替换定稿结果。
+如需保存重建的配对表、年度表、反馈表、评分和地图，使用下列命令，指定尚不存在的目录。实际求解及自动接续见 [REPLAY.md](REPLAY.md)。
+
+    python -B revision/results_check.py --output ../rebuilt_tables
+    python -B revision/figures_check.py --geo-python $geo --results ../rebuilt_tables
