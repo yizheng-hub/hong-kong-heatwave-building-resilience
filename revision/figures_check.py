@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as td:
     geo = args.geo_python.resolve(strict=True)
     settings = geo_env(geo)
     for p in sorted((src / "Plotting_code").glob("*.py")):
-        exe = sys.executable if p.stem in ["Fig3_6", "Fig7", "Fig1"] else geo
+        exe = sys.executable if p.stem in ["Fig3_6", "Fig7", "Fig1", "S25"] else geo
         res = subprocess.run(
             [exe, "-B", p],
             cwd=td,
@@ -83,6 +83,6 @@ with tempfile.TemporaryDirectory() as td:
                 else diff
             ).append(p.name)
     print("matched", len(same), "mismatch", diff, "pdf", len(list(out.glob("*.pdf"))))
-    expected = {f"Fig{i}" for i in range(1, 10)} | {f"S{i}" for i in range(1, 25)}
+    expected = {f"Fig{i}" for i in range(1, 10)} | {f"S{i}" for i in range(1, 26)}
     if diff or {Path(n).stem for n in same} != expected or {p.stem for p in out.glob("*.pdf")} != expected:
         raise ValueError("Incomplete or changed figure set")

@@ -6,6 +6,18 @@ From the repository root, use Python 3.11 or later with NumPy and pandas.
 
 The script verifies the simulation aggregates, recalculates stage scores and BERI, checks persistent low scores and identifies changes in the weakest stage. Its pairwise overlap summarises all 28 event pairs. The stability analysis in the detailed tables compares each event with the median of the other seven.
 
+## Residential electricity checks (Tables S14–S15 and Fig. S25)
+
+    python -B revision/utility_comparison.py
+    python -B revision/housing_peaks.py --meter-archive path/to/All_Data.zip
+    python -B revision/Source_data/Plotting_code/S25.py
+
+Table S14 compares each period's share of annual residential sales with household-weighted simulations in approximate supply areas. CLP Power quarterly sales are differences of cumulative disclosures. HK Electric first-half shares use district totals. Coverage varies by area.
+
+For Table S15, supply the original HKUST electricity dataset (Li et al., Scientific Data 11, 1284, 2024) as All_Data.zip. Install the packages in requirements.txt, including openpyxl. The script fits a separate multiplier to each feeder on matched hours from 1 May to 25 June 2023 and tests it from 10 July to 6 August. Daily peak error compares magnitudes independently of timing. Timing uses a circular clock and reports both any tied maximum and the first maximum. The multiplier applies only to feeder loads.
+
+The heatwave profiles use 96 private high-rise designs and contemporaneous meter readings, each normalised by its event mean. The July 2023 window overlaps the test period. The figure can be drawn directly from the published mean profiles. Use --help on the two comparison scripts for options to rebuild the model series from local inputs.
+
 ## Residential indoor heat exposure (Table S13)
 
     python -B revision/residential_exposure.py
@@ -92,7 +104,7 @@ PowerShell 示例（从代码目录运行）。plan 仅扫描及估算空间，�
 | continue_feedback.py verify、check_restart.py | 从原 SQL 复算五区逐轮热量、日与子步误差、回热日程及停止条件。 |
 | results_check.py | 核验 120 份年度序列。pair_inputs.py 从已验收轨迹重算住宅和商业配对表，接入商业反馈和全部 5,200 行分项、缺评与 BERI。 |
 | map_check.py、reproduce.py | 逐场比对八张构件评分表，复核八场中位数和评分统计。 |
-| figures_check.py --geo-python 路径 --results 重建结果目录 | 在临时副本从绘图数据和 Fig1.pptx 导出正文 9 图、补充材料 24 图。比对 PNG 的 RGB 像素和 PDF 文件名集合。 |
+| figures_check.py --geo-python 路径 --results 重建结果目录 | 在临时副本从绘图数据和 Fig1.pptx 导出正文 9 图、补充材料 25 图。比对 PNG 的 RGB 像素和 PDF 文件名集合。 |
 | residential_exposure.py | 利用客厅和卧室的温度与在场人数核对四场热浪的住宅人口热暴露。 |
 
 ### 复现边界
