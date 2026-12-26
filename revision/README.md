@@ -14,3 +14,7 @@ For detailed tables install SciPy and run the following from the repository root
     python -B revision/Research_analysis/Screening217/verify.py
 
 This release reproduces downstream analyses from simulation aggregates. Full solver replay, geographical joins, meter comparisons and document assembly require local archives. The local migration guide is LOCAL.md.
+
+## EnergyPlus input replay
+
+Use [REPLAY.md](REPLAY.md) for the portable solver entry, case inventory, input checks and output isolation. Full replay needs the local archives and the bundled Windows engine.
