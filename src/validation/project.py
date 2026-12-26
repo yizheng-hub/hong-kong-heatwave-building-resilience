@@ -35,6 +35,39 @@ def table_rows(path: Path) -> int:
     raise ValueError(f"Unsupported accepted table: {path}")
 
 
+def _solver_inventory(root: Path) -> dict[str, int]:
+    from concurrent.futures import ThreadPoolExecutor
+
+    local = root / "intermediate" / "simulation_outputs"
+    totals = tree_stats(local)
+    backup = Path(os.environ.get("HK_HEATWAVE_BACKUP", root.parent / "HK-Heatwave-Backup"))
+    index = backup / "inventory.jsonl"
+    if not index.exists():
+        if totals["files"] < 336639 or totals["bytes"] < 87894743501:
+            raise FileNotFoundError(f"Missing solver archive. Set HK_HEATWAVE_BACKUP to the folder containing {index.name}")
+        return totals
+    if sha256(index) != "7197750f2a90eedbb71b596f26135153f59d0c7e2c0dd93ac3ec343b6fa41cd0":
+        raise ValueError(f"Unexpected migration inventory: {index}")
+
+    def verify(line: str) -> int | None:
+        name, size, digest, _ = json.loads(line)
+        original = PureWindowsPath(name)
+        rel = original.relative_to("hong-kong-heatwave-building-resilience/intermediate/simulation_outputs")
+        source, copy = local.joinpath(*rel.parts), backup.joinpath(*original.parts)
+        present = source.exists()
+        for path in ([source, copy] if present and copy.exists() else [source if present else copy]):
+            if path.stat().st_size != size or sha256(path) != digest:
+                raise ValueError(f"Solver archive mismatch: {path}")
+        return None if present else size
+
+    with index.open(encoding="utf-8") as stream, ThreadPoolExecutor(max_workers=6) as pool:
+        for size in pool.map(verify, stream):
+            if size is not None:
+                totals["files"] += 1
+                totals["bytes"] += size
+    return totals
+
+
 def tree_stats(path: Path) -> dict[str, int]:
     files = 0
     total_bytes = 0
@@ -183,7 +216,7 @@ def validate_unified_project(root: Path, *, full_local: bool = False) -> dict[st
         inventories = {
             "source_inputs": tree_stats(root / "data"),
             "compiled_simulation_inputs": tree_stats(root / "intermediate" / "compiled_simulation_inputs"),
-            "simulation_outputs": tree_stats(root / "intermediate" / "simulation_outputs"),
+            "simulation_outputs": _solver_inventory(root),
             "accepted_results_tree": tree_stats(root / "result" / "accepted"),
             "energyplus_runtime": tree_stats(root / "software" / "energyplus"),
         }

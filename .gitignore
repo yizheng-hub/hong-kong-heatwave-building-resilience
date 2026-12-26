@@ -75,3 +75,12 @@ result/smoke_test/
 !/revision/engine_hashes.json
 !/revision/REPLAY.md
 !/revision/workspace_paths.py
+!/revision/verify_chain.py
+!/revision/stock_check.py
+!/revision/upstream_check.py
+!/revision/regenerate.py
+!/revision/feedback_check.py
+!/revision/results_check.py
+!/revision/map_check.py
+!/revision/figures_check.py
+!/revision/requirements.txt
