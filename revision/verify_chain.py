@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from workspace_paths import CODE, BACKUP
+from workspace_paths import CODE, BACKUP, geo_env
 
 
 def main():
@@ -16,8 +16,7 @@ def main():
     args = parser.parse_args()
     geo = args.geo_python.resolve(strict=True)
     backup = args.backup.resolve(strict=True)
-    env = dict(
-        os.environ,
+    overrides = dict(
         HK_HEATWAVE_BACKUP=str(backup),
         PYTHONUTF8="1",
         OPENBLAS_NUM_THREADS="1",
@@ -25,9 +24,13 @@ def main():
         OMP_NUM_THREADS="1",
     )
 
+    geo_settings = dict(geo_env(geo), **overrides)
+    env = dict(os.environ, **overrides)
+
     def run(script, *args, python=sys.executable):
         print("Checking", script, flush=True)
-        subprocess.run([python, "-B", CODE / "revision" / script, *args], cwd=CODE, env=env, check=True)
+        settings = geo_settings if python == geo else env
+        subprocess.run([python, "-B", CODE / "revision" / script, *args], cwd=CODE, env=settings, check=True)
 
     run("../src/check_inputs.py", "--full-local", python=geo)
     run("stock_check.py", python=geo)

@@ -4,7 +4,7 @@ import argparse
 import os
 from pathlib import Path
 import shutil
-from workspace_paths import CODE as c
+from workspace_paths import CODE as c, geo_env
 import tempfile
 import subprocess
 import sys
@@ -37,13 +37,15 @@ with tempfile.TemporaryDirectory() as td:
     ppt = Path(td) / r.parent.name / r.name / "Figures"
     ppt.mkdir(parents=True)
     shutil.copy(r / "Figures/Fig1.pptx", ppt)
+    geo = args.geo_python.resolve(strict=True)
+    settings = geo_env(geo)
     for p in sorted((src / "Plotting_code").glob("*.py")):
-        exe = sys.executable if p.stem in ["Fig3_6", "Fig7", "Fig1"] else args.geo_python.resolve()
+        exe = sys.executable if p.stem in ["Fig3_6", "Fig7", "Fig1"] else geo
         res = subprocess.run(
             [exe, "-B", p],
             cwd=td,
             capture_output=True,
-            env=dict(os.environ, MPLBACKEND="Agg", PYTHONUTF8="1"),
+            env=dict(settings if exe == geo else os.environ, MPLBACKEND="Agg", PYTHONUTF8="1"),
         )
         print(
             p.name,

@@ -1,14 +1,17 @@
 """Rebuild event weather, WRF links and physical floor allocations offline."""
 
 import sys
+import os
 from pathlib import Path
 import tempfile
 import numpy as np
 import pandas as pd
-import geopandas as gp
 from scipy.spatial import cKDTree
 import xarray as xr
-from workspace_paths import CODE, RUN
+from workspace_paths import geo_env, CODE, RUN
+
+os.environ.update(geo_env(sys.executable))
+import geopandas as gp
 
 sys.path.insert(0, str(CODE / "src"))
 from utils import e8_preflight as weather

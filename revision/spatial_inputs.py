@@ -4,8 +4,9 @@ import tempfile
 import subprocess
 from pathlib import Path
 import sys
+import os
 import pandas as pd
-from workspace_paths import RUN
+from workspace_paths import geo_env, RUN
 
 
 def rebuild(tmp):
@@ -79,5 +80,6 @@ def rebuild(tmp):
 
 
 if __name__ == "__main__":
+    os.environ.update(geo_env(sys.executable))
     with tempfile.TemporaryDirectory() as tmp:
         rebuild(Path(tmp))

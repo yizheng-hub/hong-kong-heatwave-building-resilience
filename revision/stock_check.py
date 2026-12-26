@@ -2,10 +2,11 @@
 
 from pathlib import Path
 import sys
+import os
 import subprocess
 import tempfile
 import pandas as pd
-from workspace_paths import CODE
+from workspace_paths import geo_env, CODE
 
 
 def check(root):
@@ -71,5 +72,6 @@ def check(root):
 
 
 if __name__ == "__main__":
+    os.environ.update(geo_env(sys.executable))
     with tempfile.TemporaryDirectory() as tmp:
         check(Path(tmp))

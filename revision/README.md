@@ -19,6 +19,29 @@ This release reproduces downstream analyses from simulation aggregates. Full sol
 
 Use [REPLAY.md](REPLAY.md) for the portable solver entry, case inventory, input checks and output isolation. Full replay needs the local archives and the bundled Windows engine.
 
+## Windows 一键迁移
+
+在装有 Python 3.11 或以上版本的 Windows 电脑上双击代码目录下的 [Migrate.cmd](../Migrate.cmd)。复制和核验只用 Python 标准库。先关闭文档、Git 同步及其他可能写入源目录的程序。选择一个独立的目标根目录，例如 `E:\HK`。保留两个项目文件夹和 `HK-Heatwave-Backup` 的原名。备份可与代码目录同级，或在提示时指定其实际位置。
+
+| 选择 | 功能 |
+|---|---|
+| 1 | 一次复制代码、手稿和备份 |
+| 2、3 | 分开复制项目和备份，适合分两趟运输 |
+| 4 | 在新电脑上核验两批，输入最终根目录 |
+| 5、6 | 只核验项目或备份 |
+
+复制包含隐藏文件、.git 和空目录。程序检查源与目标重叠、目录链接和可用容量，按目标卷分配单位估算空间。每个文件先写临时副本，回读比对 SHA-256 后再归档。断点后重新选择相同操作和目标，已完成且内容一致的文件可复用。遇到同名冲突、清单不一致或多余文件时停止，不覆盖或删除原件。需更新的快照请用新目标目录。复制的是目录结构和文件内容，权限、备用数据流及系统设置不在核验范围。
+
+请保留目标根目录的 `SHA256-project.jsonl` 和 `SHA256-backup.jsonl`。分两趟时将各批目录及相应清单一同带到新电脑，先分别核验，合并后选 4。若通过中转盘再次复制，可在中转盘运行脚本复制项目，在新电脑运行脚本并用选项 3 指定中转盘上的备份源。最终两份清单应与最初生成的清单一致。核验时保持副本原样，先核验再运行科研分析。出现 FAILED 时保留源盘。脚本不格式化硬盘，也不启动 EnergyPlus。
+
+PowerShell 示例（从代码目录运行）。plan 仅扫描及估算空间，可创建空目标目录。
+
+    .\Migrate.cmd plan E:\HK --backup D:\HK-Heatwave-Backup
+    .\Migrate.cmd copy E:\HK --backup D:\HK-Heatwave-Backup
+    .\Migrate.cmd verify E:\HK
+
+分批追加 `--part project` 或 `--part backup`。迁移程序使用 Windows 扩展长度路径。第三方软件仍可能限制路径长度，建议短根目录。地理处理及绘图核验从指定解释器的环境目录查找 GDAL 和 PROJ 数据文件，仅配置当前进程及其子进程。缺少 header.dxf 或 proj.db 时按下方说明重建地理环境。文件核验独立于科研复现核验。
+
 ## 换机核验定稿实验
 
 从代码目录执行。完整核验需要保留两个项目文件夹原名和本地未纳入 Git 的内容，另带上整个 HK-Heatwave-Backup（含 inventory.jsonl、历史 attempts 和 R1_203_Overflow）。可将备份放在代码目录的同级，放在其他位置时在命令末尾添加 `--backup "实际备份目录"`。选用较短的 Windows 本地路径，启用长路径支持，保留原始数据、归档及其相对目录。仅运行可信项目副本中的脚本。

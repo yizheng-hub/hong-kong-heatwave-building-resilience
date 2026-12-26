@@ -2,10 +2,9 @@
 
 from pathlib import Path
 import argparse
-import os
 import tempfile
 import numpy as np
-from workspace_paths import CODE, BACKUP, historical
+from workspace_paths import CODE, BACKUP, historical, long_path
 from continue_feedback import Worker, cases, replay, read, sha
 from sql_series import extract
 import shutil
@@ -17,9 +16,7 @@ def fresh(root, receipt, case):
     sql = dest / "eplusout.sql"
     assert manifest["key"] == receipt["key"] and sha(sql) == manifest["files"]["eplusout.sql"]
     actual = extract(sql, case)
-    ref = historical(receipt["series"])
-    if os.name == "nt" and ref.drive.endswith(":"):
-        ref = Path("\\\\?\\" + str(ref))
+    ref = long_path(historical(receipt["series"]))
     assert sha(ref) == receipt["series_hash"]
     with np.load(ref) as old:
         for name, val in actual.items():

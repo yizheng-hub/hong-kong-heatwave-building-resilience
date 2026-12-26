@@ -91,3 +91,5 @@ result/smoke_test/
 !/revision/continue_feedback.py
 !/revision/fresh_results.py
 !/revision/check_restart.py
+!/revision/migrate.py
+!/revision/test_migrate.py

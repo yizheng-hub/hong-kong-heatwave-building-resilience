@@ -15,6 +15,34 @@ ENGINE = CODE / "software/energyplus/EnergyPlus-26.1.0-6f2e40d102-Windows-x86_64
 PIN = WORK / "machine_volumes.json"
 
 
+def long_path(path):
+    """Absolute extended-length path for Windows file I/O, including UNC shares."""
+    name = os.path.abspath(path)
+    if os.name != "nt" or name.startswith("\\\\?\\"):
+        return Path(name)
+    if name.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + name[2:])
+    return Path("\\\\?\\" + name)
+
+
+def geo_env(python):
+    """Select the data files shipped with this Conda interpreter, without editing the system."""
+    prefix = Path(python).resolve().parent
+    env = os.environ.copy()
+    for var, folder, marker in (("GDAL_DATA", "gdal", "header.dxf"), ("PROJ_DATA", "proj", "proj.db")):
+        for base in (prefix / "Library/share", prefix / "share"):
+            candidate = base / folder
+            if (candidate / marker).is_file():
+                env[var] = str(candidate)
+                if var == "PROJ_DATA":
+                    env["PROJ_LIB"] = str(candidate)
+                break
+        else:
+            if not (Path(env.get(var, "")) / marker).is_file():
+                raise FileNotFoundError(f"{var}: missing {marker} for {python}. Restore environment.lock.yml")
+    return env
+
+
 def historical(path):
     p = Path(path)
     if ".." in p.parts:

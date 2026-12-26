@@ -4,10 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import json
 import hashlib
-import os
 import numpy as np
 import pandas as pd
-from workspace_paths import RUN, historical
+from workspace_paths import RUN, historical, long_path
 from replay import EVENTS
 
 
@@ -28,9 +27,7 @@ def series(p, key=None, fresh_root=None):
 
         case = p.stem.split("_", 1)[1]
         return fresh(fresh_root, v, case)
-    src = historical(v["series"])
-    if os.name == "nt" and src.drive.endswith(":"):
-        src = Path("\\\\?\\" + str(src))
+    src = long_path(historical(v["series"]))
     assert digest(src) == v["series_hash"], p
     with np.load(src) as f:
         return {k: f[k] for k in f.files}

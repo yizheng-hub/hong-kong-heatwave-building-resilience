@@ -7,9 +7,10 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import os
 import tempfile
 import pandas as pd
-from workspace_paths import CODE, WORK, RUN
+from workspace_paths import geo_env, CODE, WORK, RUN
 
 
 def sha(p):
@@ -127,6 +128,7 @@ def check(tmp, repaired=None, model=None):
 
 
 if __name__ == "__main__":
+    os.environ.update(geo_env(sys.executable))
     if not __debug__:
         raise RuntimeError("Run without -O")
     with tempfile.TemporaryDirectory() as folder:

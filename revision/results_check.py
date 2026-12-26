@@ -6,14 +6,11 @@ from pathlib import Path
 import tempfile
 import numpy as np
 import pandas as pd
-from workspace_paths import RUN, CODE, historical
+from workspace_paths import RUN, CODE, historical, long_path
 
 
 def mapped(name):
-    p = historical(name)
-    if os.name == "nt" and len(str(p)) >= 250 and p.drive.endswith(":"):
-        return Path("\\\\?\\" + str(p))
-    return p
+    return long_path(historical(name))
 
 
 def compare(x, path):
@@ -64,14 +61,14 @@ def check(tmp, fresh_root=None):
     text = script.read_text(encoding="utf8").split("if __name__")[0]
     text = (
         text.replace("ref.path", "mapped(ref.path)")
-        .replace("Path(v['temp'])", "mapped(v['temp'])")
-        .replace("Path(z0['temp'])", "mapped(z0['temp'])")
+        .replace("Path(v['temp'])", "historical(v['temp'])")
+        .replace("Path(z0['temp'])", "historical(z0['temp'])")
     )
     text = text.replace("sha(v['series'])", "sha(mapped(v['series']))").replace(
         "np.load(v['series'])", "np.load(mapped(v['series']))"
     )
     text = text.replace("old/'groups44.csv'", "pairs/'commercial.csv'")
-    env = dict(__file__=str(script), mapped=mapped, pairs=pairs)
+    env = dict(__file__=str(script), mapped=mapped, historical=historical, pairs=pairs)
     if fresh_root is not None:
         env.update(fresh=fresh, fresh_root=fresh_root)
         text = text.replace(
@@ -79,8 +76,8 @@ def check(tmp, fresh_root=None):
         )
         text = (
             text.replace("x=data(v)", "x=fresh(fresh_root,v,k)")
-            .replace("loc=mapped(v['temp'])", "loc=fresh_root/v['key']")
-            .replace("base=mapped(z0['temp'])", "base=fresh_root/z0['key']")
+            .replace("loc=historical(v['temp'])", "loc=fresh_root/v['key']")
+            .replace("base=historical(z0['temp'])", "base=fresh_root/z0['key']")
         )
     exec(compile(text, str(script), "exec"), env)
     rows = []
