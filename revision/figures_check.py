@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as td:
     geo = args.geo_python.resolve(strict=True)
     settings = geo_env(geo)
     for p in sorted((src / "Plotting_code").glob("*.py")):
-        exe = sys.executable if p.stem in ["Fig3_6", "Fig6", "Fig7", "Fig1", "S25"] else geo
+        exe = sys.executable if p.stem in ["Fig3_6", "Fig6", "Fig7", "Fig8", "Fig1", "S25"] else geo
         res = subprocess.run(
             [exe, "-B", p],
             cwd=td,
