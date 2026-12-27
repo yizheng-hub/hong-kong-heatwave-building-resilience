@@ -16,11 +16,11 @@ s = pd.read_csv(root / 'Figure_source_data/design_stages.csv').dropna(subset=['f
 key = ['pid', 'floor', 'slot', 'arm']
 years = {49: 2005, 52: 2009, 54: 2012, 58: 2014, 66: 2017, 68: 2018, 85: 2022, 90: 2023}
 assert set(s.event) == set(years) and not s.duplicated(key + ['event']).any()
-mpl.rcParams.update({'font.family':'Times New Roman', 'font.size':13, 'pdf.fonttype':42,
+mpl.rcParams.update({'xtick.direction':'in','ytick.direction':'in','font.family':'Times New Roman', 'font.size':13, 'pdf.fonttype':42,
                      'axes.spines.top':False, 'axes.spines.right':False, 'legend.frameon':False,
                      'axes.titlesize':14, 'axes.titleweight':'bold', 'axes.titlelocation':'left'})
 blue, coral = '#508fc2', '#df8065'
-fig, axes = plt.subplots(2, 2, figsize=(10.6, 7.85), height_ratios=[1, 1.13])
+fig, axes = plt.subplots(2, 2, figsize=(10.6, 7.85),dpi=460, height_ratios=[1, 1.13])
 fig.subplots_adjust(left=.085, right=.992, bottom=.084, top=.953, wspace=.255, hspace=.39)
 c, d = axes[1]
 for j, (domain, name, colour) in enumerate([('R','Residential',blue), ('B','Commercial',coral)]):
@@ -28,14 +28,19 @@ for j, (domain, name, colour) in enumerate([('R','Residential',blue), ('B','Comm
     part = s[s.domain == domain]
     ranks = part[part.event == 85][list('COR')].round(10).rank(pct=True)
     assert len(ranks) == (480, 159)[j]
+    k=int(np.ceil(len(ranks)/10))
+    # Place the box edge between the last selected and the first unselected rank.
+    cut=(k+0.5)/len(ranks)
+    assert all((ranks<=cut).sum()==k)
     for stage, marker, col, label in [('O','o',blue,'Outage'), ('R','^',coral,'Restoration')]:
-        a.scatter(ranks.C, ranks[stage], s=16, alpha=.68, marker=marker, color=col, lw=0, label=label)
+        both=((ranks.C<=cut)&(ranks[stage]<=cut)).sum()
+        a.scatter(ranks.C, ranks[stage], s=16, alpha=.68, marker=marker, color=col, lw=0, label=f"{label} ({both}/{k})")
     a.plot([0,1],[0,1],color='gray',ls=':',lw=1,zorder=0)
-    a.add_patch(Rectangle((0,0),.1,.1,fill=False,color='0.2'))
+    a.add_patch(Rectangle((0,0),cut,cut,fill=False,color='0.2',lw=.85,zorder=.8))
     a.set_title(f"({'ab'[j]}) {name} designs in 2022")
     a.set(xlabel='Reduced-capacity rank fraction', ylabel='Rank fraction', xlim=(-.02,1.03),
           ylim=(-.03,1.22), yticks=np.arange(0,1.01,.25))
-    a.legend(ncol=2,fontsize=11.5,loc='upper center',markerscale=1.7)
+    a.legend(ncol=2,fontsize=12,handlelength=1,handletextpad=.35,columnspacing=1.35,loc='upper center',markerscale=1.7)
 
     wide = part.pivot(index=key, columns='event', values='four_local').dropna()
     assert wide.shape == ((313, 68)[j],8)
@@ -77,4 +82,4 @@ d.axhline(4.5,color='white',lw=3)
 d.tick_params(which='both',length=0,labelsize=11.5)
 d.spines[['left','bottom']].set_visible(False)
 for ext in ['png','pdf']:
-    fig.savefig(out / f'Fig7.{ext}',dpi=460,bbox_inches='tight',pad_inches=.06)
+    fig.savefig(out / f'Fig7.{ext}',dpi=fig.dpi,bbox_inches='tight',pad_inches=.07)

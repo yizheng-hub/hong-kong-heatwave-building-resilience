@@ -1,19 +1,19 @@
+"""Draw Figs. 4 and 5 from the local spatial archive and event summaries."""
 from pathlib import Path
-import os
-os.chdir(Path(__file__).resolve().parents[1])
-Path('Rendered').mkdir(exist_ok=True)
-from pathlib import Path
-import hashlib,json,sys
+import sys
 import pandas as pd,numpy as np
 import geopandas as gp,shapely
 import matplotlib as mpl
 mpl.use('Agg')
-import matplotlib.pyplot as plt, matplotlib.dates as md
+import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize,LogNorm,ListedColormap
-from matplotlib.patches import Patch
+from matplotlib.patches import Patch, Rectangle
 from matplotlib.collections import PolyCollection
 r=Path(__file__).resolve().parents[1]
-d=r/'Figure_source_data'
+(r/'Rendered').mkdir(exist_ok=True)
+d=Path(sys.argv[1]) if len(sys.argv)>1 else r/'Figure_source_data'
+if not (d/'stock85.parquet').is_file():
+ raise FileNotFoundError("Pass the directory containing the local spatial archive for Figs. 4 and 5.")
 s=pd.read_parquet(d/'stock85.parquet')
 g=pd.read_parquet(d/'footprints.parquet').loc[s.index]
 assert g.index.is_unique and np.allclose(s.GFA,g.GFA)
@@ -45,11 +45,11 @@ settings={'type':(ListedColormap(colors),Normalize(-.5,13.5),'','neither'),
 'P':(cm('PuRd',.1,bad=na),LogNorm(1,1e4),'person·K·h','both'),
 'loss':(cm('BuPu',.09),Normalize(0,.9),'K','neither'),
 'BERI':(cm('RdYlGn'),Normalize(.6,1),'','neither')}
-def scale(a,k,length):
+def scale(a,k,length,fontsize=11):
  x0,x1,y0,y1=a.axis()
  x=x0+.03*(x1-x0);y=y0+.02*(y1-y0)
  a.plot([x,x+length],[y,y],lw=2,color='black',zorder=5)
- a.text(x+length/2,y+.024*(y1-y0),k,ha='center',fontsize=11,zorder=4,bbox={'fc':'white','ec':'none','alpha':.8,'pad':0})
+ a.text(x+length/2,y+.024*(y1-y0),k,ha='center',fontsize=fontsize,zorder=4,bbox={'fc':'white','ec':'none','alpha':.8,'pad':0})
 def save(f,i):
  path=r/'Rendered'/('Fig'+str(i))
  for ext in ['.png','.pdf']:f.savefig(str(path)+ext,dpi=450,bbox_inches='tight',pad_inches=.06)
@@ -79,8 +79,11 @@ f.legend(handles=[Patch(color=missing,label='Unavailable outage response or scor
 save(f,4)
 roads=gp.read_parquet(d/'atlas207_roads.parquet')
 y=pd.read_csv(d/'atlas207_Wm2.csv',index_col=0,parse_dates=True)
-f=plt.figure(figsize=(12.8,13.4))
-gs=f.add_gridspec(6,4,height_ratios=[3,1]*3,left=.052,right=.93,bottom=.093,top=.965,hspace=.53,wspace=.41)
+use_legend=[Patch(color=c,label='Older tenement' if label=='Tong lau' else label) for c,label in zip(colors,names)]
+mpl.rcParams.update({'xtick.direction':'in','ytick.direction':'in','axes.titlelocation':'left'})
+f=plt.figure(figsize=(11.9,14),dpi=450)
+gs=f.add_gridspec(11,4,height_ratios=[3.1,.47,1.03,1.01,3.1,.47,1.03,1.01,3.1,.47,1.03],left=.063,right=.981,bottom=.226,top=.967,hspace=0,wspace=.103)
+mps=[]
 for j,district in enumerate(reg):
  mask=s.region.eq(district)
  g=geo[mask];data=s[mask]
@@ -89,21 +92,49 @@ for j,district in enumerate(reg):
  pieces,idx=shapely.get_parts(g.to_numpy(),return_index=True)
  vs=[np.asarray(poly.exterior.coords) for poly in pieces]
  for i,(k,name) in enumerate(zip(['type','E','DH32','BERI'],[district.replace('_',' '),'Electricity intensity','Outage DH32','BERI'])):
-    a=f.add_subplot(gs[2*j,i])
-    lines.plot(ax=a,color='#CFD7DE',linewidth=.42)
-    c,n,_,_=settings[k]
-    m=PolyCollection(vs,array=data[k].to_numpy()[idx],norm=n,cmap=c,edgecolor='#7E8788',linewidth=.045)
-    a.add_collection(m);a.autoscale();a.margins(.02);a.axis('off');a.set_aspect('equal')
-    a.set_title('('+chr(97+j*5+i)+') '+name,loc='left',pad=5)
-    if i:cb(f,a,m,k)
-    else:scale(a,'250 m',250)
- a=f.add_subplot(gs[2*j+1,:])
- for b,color,ls in [('N','#174A7E','-'),('C','#DF700B','--')]:
-    a.plot(y.index,y[district+b],color=color,lw=1.35,ls=ls,label='Rated' if b=='N' else '70% capacity')
- a.set_ylim(0,45);a.set_yticks([0,20,40]);a.set_xlim(y.index[0],y.index[-1]);a.set_ylabel('W/m²')
- a.spines[['right','top']].set_visible(False)
- a.set_xticks(y.index[::192],y.index[::192].strftime('%d %b'));a.grid(alpha=.25)
- a.set_title('('+chr(101+j*5)+') '+district.replace('_',' ')+'   |   '+f'{u.loc[district,"kWh_m2"]:.2f} kWh/m² at rated capacity',loc='left',pad=3)
- a.legend(ncol=2,loc='lower right',bbox_to_anchor=(1,.87))
-f.legend(handles=legend+[Patch(color=missing,label='Unavailable')],loc='lower center',ncol=5,handlelength=1,handletextpad=.45,columnspacing=1.8,labelspacing=.3)
-save(f,5)
+    ax=f.add_subplot(gs[4*j,i])
+    lines.plot(ax=ax,color='#CFD7DE',linewidth=.48)
+    cm0,n,_,ex=settings[k]
+    m=PolyCollection(vs,array=data[k].to_numpy()[idx],norm=n,cmap=cm0,edgecolor='#7E8788',linewidth=.045,rasterized=True)
+    ax.add_collection(m);ax.autoscale();ax.margins(.02);ax.axis('off');ax.set_aspect('equal',adjustable='datalim')
+    ax.set_title('('+chr(97+j*5+i)+') '+name,loc='left',pad=5)
+    if i==0:scale(ax,'250 m',250,12)
+    elif j==0:mps.append((m,ex))
+ ax=f.add_subplot(gs[4*j+2,:])
+ for scenario,color,ls in [('N','#357db1','-'),('C','#e98554','--')]:
+    ax.plot(y.index,y[district+scenario],color=color,lw=1.5,ls=ls,label='Rated' if scenario=='N' else '70% capacity')
+ ax.tick_params(axis='x',pad=8);ax.set_ylim(0,45);ax.set_yticks([0,20,40]);ax.set_xlim(y.index[0],y.index[-1]);ax.set_ylabel('W/m²')
+ ax.spines[['right','top']].set_visible(False)
+ ax.set_xticks(y.index[::192],y.index[::192].strftime('%d %b'));ax.grid(alpha=.25)
+ ax.set_title('('+chr(101+j*5)+') '+district.replace('_',' ')+'   |   '+f'{u.loc[district,"kWh_m2"]:.2f} kWh/m² at rated capacity',loc='left',pad=4)
+
+axs=list(f.axes)
+# Align the two legend boxes below the last time axis, including its date labels.
+f.canvas.draw()
+rend=f.canvas.get_renderer()
+bottom=min(axs[-1].get_tightbbox(rend).y0,axs[-1].bbox.y0)/f.bbox.height
+ykey=bottom-7/72/14
+def outline(x,y,w,h):
+ f.add_artist(Rectangle((x,y),w,h,edgecolor='#82919c',lw=.8,ls=(0,(4,3)),facecolor='none',transform=f.transFigure))
+def head(txt,x,y):
+ f.text(x,y,txt,fontweight='bold',fontsize=12.7,va='top',ha='center')
+f.legend(handles=axs[-1].lines[:2],title='Power (e, j, o)',title_fontproperties={'weight':'bold','size':12.7},loc='upper center',bbox_to_anchor=(.896,ykey),borderaxespad=0,borderpad=0,handlelength=2.3,handletextpad=.7,labelspacing=.8)
+lg2=f.legend(handles=use_legend,title='Building use (a, f, k)',title_fontproperties={'weight':'bold','size':12.7},loc='upper center',bbox_to_anchor=(.413,ykey),ncol=5,borderaxespad=0,borderpad=0,handlelength=1,handletextpad=.37,columnspacing=1.47,labelspacing=.26)
+f.canvas.draw()
+ymin=lg2.get_window_extent(rend).y0/f.bbox.height-.005
+outline(.024,ymin,.781,ykey+.004-ymin);outline(.817,ymin,.159,ykey+.004-ymin)
+for i,(pmap,ex) in enumerate(mps):
+ x=.024+i*.321
+ xcenter=x+.155
+ outline(x,ymin-.069,.310,.061)
+ head(['Electricity intensity (b, g, l)    kWh/m²','Outage DH32 (c, h, m)    K·h','BERI (d, i, n)'][i],xcenter,ymin-.015)
+ lab=f.add_axes([x+.023,ymin-.045,.264,.011])
+ cb=f.colorbar(pmap,cax=lab,orientation='horizontal',extend=ex)
+ cb.set_ticks([[0,5,10,15],[0,3,6,9,12,14],[.6,.7,.8,.9,1]][i])
+ cb.ax.tick_params(length=2,pad=3)
+tx=f.text(.512,ymin-.086,'Unavailable values in the DH32 and BERI maps',ha='center',va='center',fontsize=12)
+k=tx.get_window_extent(rend).width/f.bbox.width
+f.add_artist(Rectangle((.488-k/2,ymin-.0915),.016,.011,facecolor=missing,edgecolor='none',transform=f.transFigure))
+for ext in ['pdf','png']:
+ f.savefig(r/'Rendered'/('Fig5.'+ext),dpi=f.dpi,bbox_inches='tight',pad_inches=.065)
+plt.close(f)

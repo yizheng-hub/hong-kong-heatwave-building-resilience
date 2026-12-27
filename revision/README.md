@@ -17,12 +17,22 @@ The eight events have 313 residential and 68 commercial designs with four scores
 
 For a local check of the grouped file, the two market areas and Moran’s I, add --local followed by the directory containing the corresponding stock85.parquet, atlas207_pid.parquet, footprints.parquet and housing_market_areas.geoparquet. This requires PyArrow, Shapely 2 and pyproj. Individual geographical records are excluded from this release.
 
+The legends in Fig. 5 identify building uses, the 15-minute power curves and three quantities mapped for each neighbourhood. To draw Figs. 4 and 5 from the local spatial archive, supply the folder containing the matching stock, building footprints, roads, housing market areas, use assignments, neighbourhood power series and windows table. Use the same release of all inputs. The local figure check assembles these in a temporary folder.
+
+    python -B revision/Source_data/Plotting_code/Fig4_5.py PATH_TO_SPATIAL_ARCHIVE
+
 ## Stage profiles, cooling service and recovery (Sections 3.5–3.7)
 
     python -B revision/stage_diagnostics.py
     python -B revision/Source_data/Plotting_code/Fig7.py
+    python -B revision/Source_data/Plotting_code/Fig8.py
+    python -B revision/Source_data/Plotting_code/S3_17.py --published
 
-These commands use the published summaries with no building simulation. The plot script accepts an optional output directory. The default is `revision/Source_data/Rendered`. Matplotlib and Times New Roman reproduce the published layout.
+The plots use the published simulation summaries and write PNG and PDF files to `revision/Source_data/Rendered`. Fig. 7 also accepts an output directory. Use Matplotlib and Times New Roman for the published layout. The `--published` option draws Figs. S8, S10 and S15 from the files in this repository. Running the full supplementary series requires the local archive.
+
+* **Figs. 8 and S10.** `power_2022.csv` contains simulated housing and commercial power in MW at 15-minute intervals in Hong Kong time. `power_differences.csv` reports reduced minus rated power at the rated peak (`delta_at_N`) and the largest simultaneous increase (`max_sync`) in MW. Panel S10b subtracts the two independent peaks in `event_demand.csv`.
+* **Fig. S8.** For each event and use, the bars bound the area-weighted mean by assigning zero or one to each missing stage. The dots use complete designs only.
+* **Fig. S15.** The script draws 64 sets of weights from a Dirichlet distribution with four unit parameters and seed 134. It calculates each design’s eight-event median under each set, then compares its rank with the equal-weight ranking. The lowest tenth contains 32 of 313 residential designs or seven of 68 commercial designs. Axis ranges differ between panels.
 
 * **Fig. 7 and Table S8b.** Panels a and b use all complete designs in 2022. Panel c uses the same complete designs across the eight heatwaves. Panel d follows the 14 residential designs in every lowest decile. Rows are sorted by floor position, operating design and household group. For each event, the mean absolute difference compares BERI in that event with the median of the other seven. The two median stage scores refer to the 14 designs only.
 * **Cooling at 70% capacity.** Join `cooling_load_hours.csv` to `design_stages.csv` by event, prototype, floor, operating design and household group. The column `hours_at_limit` counts requested hours at or above 70% of rated output during normal operation, weighted by conditioned zone area. Divide this value and the additional degree-hours `dB` by the corresponding requested hours `H`. The paired cooling sample contains 323 residential and 170 commercial designs with eight events each. Each design receives equal weight.
