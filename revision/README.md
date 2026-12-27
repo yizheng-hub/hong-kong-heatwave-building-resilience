@@ -17,6 +17,18 @@ The eight events have 313 residential and 68 commercial designs with four scores
 
 For a local check of the grouped file, the two market areas and Moran’s I, add --local followed by the directory containing the corresponding stock85.parquet, atlas207_pid.parquet, footprints.parquet and housing_market_areas.geoparquet. This requires PyArrow, Shapely 2 and pyproj. Individual geographical records are excluded from this release.
 
+## Stage profiles, cooling service and recovery (Sections 3.5–3.7)
+
+    python -B revision/stage_diagnostics.py
+    python -B revision/Source_data/Plotting_code/Fig7.py
+
+These commands use the published summaries with no building simulation. The plot script accepts an optional output directory. The default is `revision/Source_data/Rendered`. Matplotlib and Times New Roman reproduce the published layout.
+
+* **Fig. 7 and Table S8b.** Panels a and b use all complete designs in 2022. Panel c uses the same complete designs across the eight heatwaves. Panel d follows the 14 residential designs in every lowest decile. Rows are sorted by floor position, operating design and household group. For each event, the mean absolute difference compares BERI in that event with the median of the other seven. The two median stage scores refer to the 14 designs only.
+* **Cooling at 70% capacity.** Join `cooling_load_hours.csv` to `design_stages.csv` by event, prototype, floor, operating design and household group. The column `hours_at_limit` counts requested hours at or above 70% of rated output during normal operation, weighted by conditioned zone area. Divide this value and the additional degree-hours `dB` by the corresponding requested hours `H`. The paired cooling sample contains 323 residential and 170 commercial designs with eight events each. Each design receives equal weight.
+* **Demand and timing.** In `event_demand.csv`, the default values use rated capacity. Limited values use 70% capacity. Peaks are 15 min means except for `hourly_peak_MW`. The education comparison removes educational buildings before finding the maximum. For events with a Sunday peak at 13:45 Hong Kong time, `education_change_pct` gives the change in mean educational demand between the hours beginning at 13:00 and 14:00. Other events have no entry for this comparison.
+* **Storage experiment.** Each row of `storage_pairs.csv` compares the thicker internal layer with the reference in one dwelling type and heatwave. The differences in degree-hours (`delta_Kh`) and duration (`delta_h`) refer to the hottest occupied room at each interval. The change in additional cooling deficit is `delta_S - delta_S0`, where the two terms are the changes in degree-hours after restoration and under uninterrupted operation over the same hours.
+
 ## Residential electricity checks (Tables S14–S15 and Fig. S25)
 
     python -B revision/utility_comparison.py
