@@ -11,7 +11,7 @@ KEY = ["pid", "floor", "slot", "arm"]
 
 def save_rooms(folder, year, rooms):
     """Store each outage in the same design order used in the public tables."""
-    designs = pd.read_csv(DATA / "stages207.csv")
+    designs = pd.read_csv(DATA / "design_stages.csv")
     order = designs.loc[(designs.event.map(YEARS) == year) & (designs.domain == "R"), KEY]
     keys = list(order.itertuples(index=False, name=None))
     if len(keys) != 480 or set(keys) != set(rooms):
@@ -88,7 +88,7 @@ def calculate(stages, weights, rooms):
 
 
 def verify(folder=None):
-    stages = pd.read_csv(DATA / "stages207.csv")
+    stages = pd.read_csv(DATA / "design_stages.csv")
     weights = pd.read_csv(DATA / "resident_weights.csv")
     with np.load(DATA / "room_occupancy.npz") as source:
         rooms = dict(source)

@@ -20,11 +20,19 @@ with tempfile.TemporaryDirectory() as td:
     project = Path(td) / c.name / "revision"
     src = project / "Source_data"
     shutil.copytree(v / "Source_data", src, ignore=shutil.ignore_patterns("Rendered", "plots", "__pycache__"))
+    # Use the mapped stock matching the published design scores in the local archive.
+    import pandas as pd
+    data = src / "Figure_source_data"
+    mapped = c / "local_workspace/03_Revision_Run/IntegratedHK/Use4/revision/Source_data/Figure_source_data"
+    if mapped.is_dir():
+        for entry in mapped.iterdir():
+            if entry.is_file() and entry.name not in {"stages207.csv", "scores.csv.gz", "windows.csv"}:
+                shutil.copyfile(entry, data / entry.name)
+        for name in ("trace.csv", "stability.csv", "metrics.csv"):
+            shutil.copyfile(mapped / "Service_sensitivity" / name, data / "Service_sensitivity" / name)
     if args.results:
-        import pandas as pd
-
-        data = src / "Figure_source_data"
-        shutil.copyfile(args.results / "stages207.csv", data / "stages207.csv")
+        pd.testing.assert_frame_equal(pd.read_csv(args.results / "stages207.csv"),
+                                      pd.read_csv(data / "design_stages.csv"), check_like=True)
         stock = pd.read_parquet(data / "stock85.parquet")
         for name in sorted((args.results / "maps").glob("0*.parquet")):
             shutil.copyfile(name, data / name.name)
@@ -41,6 +49,7 @@ with tempfile.TemporaryDirectory() as td:
         windows["person_Kh"] = latest.resident_person_Kh
         windows["Kh_person"] = latest.resident_Kh
         windows.to_csv(data / "windows.csv")
+    shutil.copyfile(data / "design_stages.csv", data / "stages207.csv")
     out = src / "Rendered"
     out.mkdir(exist_ok=False)
     ppt = Path(td) / r.parent.name / r.name / "Figures"
@@ -49,7 +58,7 @@ with tempfile.TemporaryDirectory() as td:
     geo = args.geo_python.resolve(strict=True)
     settings = geo_env(geo)
     for p in sorted((src / "Plotting_code").glob("*.py")):
-        exe = sys.executable if p.stem in ["Fig3_6", "Fig7", "Fig1", "S25"] else geo
+        exe = sys.executable if p.stem in ["Fig3_6", "Fig6", "Fig7", "Fig1", "S25"] else geo
         res = subprocess.run(
             [exe, "-B", p],
             cwd=td,

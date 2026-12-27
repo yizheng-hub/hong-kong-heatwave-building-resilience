@@ -6,6 +6,17 @@ From the repository root, use Python 3.11 or later with NumPy and pandas.
 
 The script verifies the simulation aggregates, recalculates stage scores and BERI, checks persistent low scores and identifies changes in the weakest stage. Its pairwise overlap summarises all 28 event pairs. The stability analysis in the detailed tables compares each event with the median of the other seven.
 
+## Building and neighbourhood results (Sections 3.3–3.5)
+
+    python -B revision/resilience_profiles.py
+    python -B revision/Source_data/Plotting_code/Fig6.py
+
+The first command calculates component quartiles and weakest stages, neighbourhood means, the equal-area comparisons in Table S5c and floor contrasts in Table S5d. The second draws Fig. 6 as PNG and PDF with Matplotlib. Use Times New Roman for the published typography. Panel c uses two illustrative pairs of residential designs. The pair count uses **all** 480 residential designs, counting each unordered pair within a three-decimal BERI group once.
+
+The eight events have 313 residential and 68 commercial designs with four scores in every event. In the 2022 event, 480 residential and 159 commercial designs have four scores. The grouped file area_profiles.csv combines components with the same use, neighbourhood and stage profile at ten decimal places. It gives counts, gross floor area in square metres, rated electricity in kWh, allocated residents and person-degree-hours. The comparison uses the fractional share of each tied area at the selection boundary. The full stock and the scored stock have different denominators. The windows.csv file gives whole-window electricity intensities and scored-area means.
+
+For a local check of the grouped file, the two market areas and Moran’s I, add --local followed by the directory containing the corresponding stock85.parquet, atlas207_pid.parquet, footprints.parquet and housing_market_areas.geoparquet. This requires PyArrow, Shapely 2 and pyproj. Individual geographical records are excluded from this release.
+
 ## Residential electricity checks (Tables S14–S15 and Fig. S25)
 
     python -B revision/utility_comparison.py
@@ -38,9 +49,9 @@ For the area-weighted comparison, the occupied living room and bedroom contribut
 
 ## Building design scores
 
-Source_data/Figure_source_data/stages207.csv contains 650 designs across eight events. R denotes residential designs and B commercial designs. The design key is pid, floor, slot and arm. Area and household weights are separate. B and B+dB are rated and reduced-capacity thermal deficits over requested hours H. DH32 and S are outage and restoration deficits over Hocc and hR respectively. Each stage uses 1/(1+D/1 K) with D in kelvin. A complete four_local score averages N, C, O and R. Missing scores remain missing.
+Source_data/Figure_source_data/design_stages.csv contains 650 designs across eight events. R denotes residential designs and B commercial designs. The design key is pid, floor, slot and arm. Area and household weights are separate. B and B+dB are rated and reduced-capacity thermal deficits over requested hours H. DH32 and S are outage and restoration deficits over Hocc and hR respectively. Each stage uses 1/(1+D/1 K) with D in kelvin. A complete four_local score averages N, C, O and R. Missing scores remain missing.
 
-scores.csv.gz in the same folder contains only use class, five model scores, DH32 and occupied outage hours for 215,610 eligible 2022 components, sorted without identifiers, geometry or population. The local analysis reads stock85.parquet when present.
+scores.csv.gz in the same folder contains only use class, five model scores, DH32 and occupied outage hours for 215,611 eligible 2022 components, sorted without identifiers, geometry or population. The public calculations use these de-identified scores. The earlier stages207.csv is retained for comparison with the original solver replay only.
 
 For detailed tables install SciPy and run the following from the repository root. Scripts write derived tables next to the scripts.
 
@@ -104,7 +115,7 @@ PowerShell 示例（从代码目录运行）。plan 仅扫描及估算空间，�
 | continue_feedback.py verify、check_restart.py | 从原 SQL 复算五区逐轮热量、日与子步误差、回热日程及停止条件。 |
 | results_check.py | 核验 120 份年度序列。pair_inputs.py 从已验收轨迹重算住宅和商业配对表，接入商业反馈和全部 5,200 行分项、缺评与 BERI。 |
 | map_check.py、reproduce.py | 逐场比对八张构件评分表，复核八场中位数和评分统计。 |
-| figures_check.py --geo-python 路径 --results 重建结果目录 | 在临时副本从绘图数据和 Fig1.pptx 导出正文 9 图、补充材料 25 图。比对 PNG 的 RGB 像素和 PDF 文件名集合。 |
+| figures_check.py --geo-python 路径 | 在临时副本从绘图数据和 Fig1.pptx 导出正文 9 图、补充材料 25 图。比对 PNG 的 RGB 像素和 PDF 文件名集合。 |
 | residential_exposure.py | 利用客厅和卧室的温度与在场人数核对四场热浪的住宅人口热暴露。 |
 
 ### 复现边界
@@ -114,4 +125,6 @@ PowerShell 示例（从代码目录运行）。plan 仅扫描及估算空间，�
 如需保存重建的配对表、年度表、反馈表、评分和地图，使用下列命令，指定尚不存在的目录。实际求解及自动接续见 [REPLAY.md](REPLAY.md)。
 
     python -B revision/results_check.py --output ../rebuilt_tables
-    python -B revision/figures_check.py --geo-python $geo --results ../rebuilt_tables
+    python -B revision/figures_check.py --geo-python $geo
+
+全图核验使用随本地项目迁移的正式映射归档。旧求解归档可单独核验。仅当重建的设计分项与正式数据一致时，才能在绘图命令后加 --results 指定重建目录。

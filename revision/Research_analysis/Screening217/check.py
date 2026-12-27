@@ -1,12 +1,12 @@
 from pathlib import Path
 import pandas as pd,numpy as np
 P=Path(__file__).resolve().parent
-s=pd.read_csv(P.parents[1]/'Source_data/Figure_source_data/stages207.csv').fillna({'arm':'-'})
+s=pd.read_csv(P.parents[1]/'Source_data/Figure_source_data/design_stages.csv').fillna({'arm':'-'})
 out=[];sets=[];info=[]
 for dom,g in s.groupby('domain'):
  def mat(k):return g.pivot(index=['pid','floor','slot','arm'],columns='event',values=k)
  x=mat('four_local').dropna()
- assert x.shape==((313 if dom=='R' else 64),8)
+ assert x.shape==((313 if dom=='R' else 68),8)
  def m(k):return mat(k).loc[x.index]
  w=m('hh' if dom=='R' else 'area')
  assert (w.nunique(axis=1)==1).all().all() and w.min().min()>0
@@ -26,6 +26,8 @@ for dom,g in s.groupby('domain'):
   def med(v):return v.drop(columns=e).median(axis=1)
   v=-med(x)
   ranks=dict(BERI=v,size=w,history=med(raw['O']),hist_total=med(raw['O'])*w,random=w*0)
+  group=raw['O'].drop(columns=e).groupby(level=[0,1]).apply(lambda t:np.median(t.to_numpy()))
+  ranks['use_floor']=pd.Series([group[i[:2]] for i in x.index],index=x.index)
   for k in raw:ranks[k]=med(norm[k])
   for b in [.05,.1,.2,.3]:
    for method,r in ranks.items():

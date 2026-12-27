@@ -2,7 +2,7 @@ from pathlib import Path
 import csv
 I=Path(__file__).resolve().parents[1]
 import pandas as pd,numpy as np
-s=pd.read_csv(I.parent/'Source_data/Figure_source_data/stages207.csv').fillna({'arm':'-'}).dropna(subset=['four_local']).copy()
+s=pd.read_csv(I.parent/'Source_data/Figure_source_data/design_stages.csv').fillna({'arm':'-'}).dropna(subset=['four_local']).copy()
 cols=list('NCOR');k=['pid','floor','slot','arm']
 assert np.allclose(s.four_local,s[cols].mean(axis=1))
 s['weak']=s[cols].idxmin(axis=1)

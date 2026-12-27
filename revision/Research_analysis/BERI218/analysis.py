@@ -1,14 +1,13 @@
 from pathlib import Path
 import pandas as pd,numpy as np
 P=Path(__file__).resolve().parent;D=P.parents[1]/'Source_data/Figure_source_data'
-s=pd.read_csv(D/'stages207.csv').fillna({'arm':'-'})
+s=pd.read_csv(D/'design_stages.csv').fillna({'arm':'-'})
 k=['pid','floor','slot','arm'];cols=list('NCOR')
 s=s.dropna(subset=['four_local']).copy()
 s['BERI']=s.four_local
 assert not s.duplicated(k+['event']).any()
-a=(pd.read_parquet(D/'stock85.parquet').dropna(subset=['BERI']) if (D/'stock85.parquet').exists()
-   else pd.read_csv(D/'scores.csv.gz',float_precision='round_trip'))
-assert len(a)==215610
+a=pd.read_csv(D/'scores.csv.gz',float_precision='round_trip')
+assert len(a)==215611
 for t in [s,a]:
  t['min']=t[cols].min(axis=1); t['weak']=t[cols].idxmin(axis=1)
  assert np.allclose(t.BERI,t[cols].mean(axis=1))
@@ -32,7 +31,7 @@ def diag(label,g):
 for l,g in [('stock',a),*a.groupby('use')]:diag(l,g)
 for d,g in s.groupby('domain'):
  p=g.pivot(index=k,columns='event',values='BERI').dropna()
- assert p.shape==((313 if d=='R' else 64),8)
+ assert p.shape==((313 if d=='R' else 68),8)
  def wide(c):return g.pivot(index=k,columns='event',values=c).loc[p.index]
  diag(d+'commonMedian',pd.DataFrame({c:wide(c).median(axis=1) for c in cols+['BERI','min','geo','harm']}).assign(weak=lambda x:x[cols].idxmin(axis=1)))
  for e,v in g.groupby('event'):
