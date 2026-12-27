@@ -76,6 +76,11 @@ def city(df):
     print('Component quartiles:', s.BERI.quantile([.25,.5,.75]).to_list(), 'weakest:',weak.to_dict())
     print('Area (m2), area-weighted N C O R BERI:',df.GFA.sum(),np.average(df[stages+['BERI']],weights=df.GFA,axis=0))
     print('Exposure, per resident:',df['0085_pop_Kh'].sum(),df['0085_pop_Kh'].sum()/df.people.sum())
+    housing = df[df.pid.str.startswith('res_')]
+    selected = fraction(housing, 'BERI', .1)
+    shares = [100 * (selected @ housing[col]) / housing[col].sum() for col in ('people', '0085_pop_Kh')]
+    np.testing.assert_allclose(np.round(shares, 2), [10.22, 16.31])
+    print('Lowest tenth by residential area, shares of residents and exposure (%):', np.round(shares, 2))
     for name, g in df[df.region!='Other'].groupby('region'):
         res = g[g.pid.str.startswith('res_')]
         print(name,'all BERI, housing BERI and O:',np.average(g.BERI,weights=g.GFA),

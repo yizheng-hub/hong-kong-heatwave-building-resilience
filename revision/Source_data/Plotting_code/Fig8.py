@@ -21,7 +21,7 @@ n=t.housing_rated+t.commercial_rated
 c=t.housing_reduced+t.commercial_reduced
 np.testing.assert_allclose([n.max(),c.max(),n.sum()/4,c.sum()/4],p.loc[y=='2022',['peak_MW','limited_peak_MW','total_MWh','limited_total_MWh']].values[0])
 mpl.rcParams.update({'xtick.direction':'in','ytick.direction':'in','font.family':'Times New Roman','font.size':13,'pdf.fonttype':42,'axes.spines.top':False,'axes.spines.right':False,'axes.axisbelow':True,'legend.frameon':False,'legend.fontsize':12})
-blue,red,ink='#5B9BD5','#FB6A4A','#333333'
+housing,commercial,ink='#439CA5','#9276B6','#333333'
 fig=plt.figure(figsize=(10.6,9.6),dpi=450)
 g=fig.add_gridspec(4,2,height_ratios=[1.55,.91,1.50,1.96],hspace=.62,wspace=.30,left=.092,right=.98,bottom=.11,top=.954)
 def panel(pos,title,ylabel):
@@ -31,8 +31,8 @@ def panel(pos,title,ylabel):
  a.grid(axis='y',color='#D9DDE0',lw=.6)
  return a
 a=panel(g[0,:],'(a) Rated electricity demand, 19 July–2 August 2022','Power (GW)')
-a.fill_between(t.index,0,t.housing_rated/1000,color=blue,alpha=.6,label='Housing')
-a.fill_between(t.index,t.housing_rated/1000,n/1000,color=red,alpha=.36,label='Commercial')
+a.fill_between(t.index,0,t.housing_rated/1000,color=housing,alpha=.6,label='Housing')
+a.fill_between(t.index,t.housing_rated/1000,n/1000,color=commercial,alpha=.52,label='Commercial')
 a.plot(t.index,n/1000,color=ink,lw=1.1,label='Total')
 a.plot(n.idxmax(),n.max()/1000,'o',color=ink,ms=5)
 a.set_ylim(0,11.5);a.set_yticks(range(0,9,2))
@@ -47,26 +47,26 @@ for ax in (a,b):
  ax.set_xlim(t.index[[0,-1]])
  ax.xaxis.set_major_locator(md.DayLocator(interval=2))
  ax.xaxis.set_major_formatter(md.DateFormatter('%d %b'))
- for d in pd.date_range(t.index[0],t.index[-1],freq='W-SUN'):ax.axvspan(d,d+pd.Timedelta('1d'),color='#E69F00',alpha=.15,zorder=0,ymax=.70 if ax==a else 1)
+ for d in pd.date_range(t.index[0],t.index[-1],freq='W-SUN'):ax.axvspan(d,d+pd.Timedelta('1d'),color='#AA9F84',alpha=.15,zorder=0,ymax=.70 if ax==a else 1)
 x=np.arange(8)
 a=panel(g[2,0],'(c) Cumulative electricity at rated capacity','Energy (TWh)')
-a.bar(x,p.total_MWh/1e6,color='#FDAE6B',width=.62)
-a.set_ylim(0,2.5)
+bars=a.bar(x,p.total_MWh/1e6,color='#7BB6BA',width=.62)
+a.set_ylim(0,2.6);a.set_yticks(np.arange(0,2.51,.5));a.bar_label(bars,fmt='%.2f',fontsize=10.5,padding=2)
 b=panel(g[2,1],'(d) Maximum 15-min demand','Peak (GW)')
 b.plot(x,p.peak_MW/1000,'o-',color=ink,label='Rated')
-b.plot(x,p.limited_peak_MW/1000,'s--',color=red,mfc='white',label='70%')
+b.plot(x,p.limited_peak_MW/1000,'s--',color=commercial,mfc='white',label='70%')
 b.legend(loc='lower right',ncol=2,columnspacing=.8)
 b.set_ylim(6.36,7.80)
 
 e=panel(g[3,0],'(e) Cooling output ≥70% of rated capacity','Requested time (%)')
 f=panel(g[3,1],'(f) Increase in mean temperature excess','Mean change (K)')
-for domain,col,marker,label in [('R',blue,'o','Housing'),('B',red,'D','Commercial')]:
+for domain,col,marker,label in [('R',housing,'o','Housing'),('B',commercial,'D','Commercial')]:
  q=s[s.domain==domain]
  assert len(q)==8*(323 if domain=='R' else 170)
  av=q.groupby('event')[['hit_pct','extra']].mean()
  assert list(av.index)==list(p.event)
  for ax,key in [(e,'hit_pct'),(f,'extra')]:ax.plot(x,av[key],color=col,marker=marker,label=label,ms=5)
-for pid,shade,mark,desc in [('res_old_lowrise_tenement','#9669a9','^','Older tenements'),('res_private_highrise','#46494c','s','Private high-rises')]:
+for pid,shade,mark,desc in [('res_old_lowrise_tenement','#C57487','^','Older tenements'),('res_private_highrise','#46494c','s','Private high-rises')]:
  av=s[s.pid==pid].groupby('event')[['hit_pct','extra']].mean()
  for ax,key in [(e,'hit_pct'),(f,'extra')]:ax.plot(x,av[key],color=shade,marker=mark,mfc='white',label=desc,ms=5,ls='--')
 

@@ -44,6 +44,20 @@ def recurrence(s):
         print('2017 to 2023: O lower in', delta.O.lt(0).sum(), 'and C higher in', delta.C.gt(0).sum())
 
 
+
+def outage_weather():
+    """Table S1 starts, using 24 hourly dry-bulb simulation inputs in local time."""
+    hourly = pd.read_csv(data/'outage_temperatures.csv', parse_dates=['timestamp_hkt'])
+    t = hourly.set_index('timestamp_hkt').outdoor_C.sort_index()
+    assert t.index.is_unique and len(t) == 48
+    for start, onset, mean in [('2017-08-22 13:00', 36.9, 29.39), ('2023-07-26 15:00', 35.4, 31.86)]:
+        hours = pd.date_range(start, periods=24, freq='h', tz='Asia/Hong_Kong')
+        window = t.loc[hours]
+        assert window.notna().all()
+        np.testing.assert_allclose([window.iloc[0], window.mean()], [onset, mean], atol=.005, rtol=0)
+        print(f'{hours[0]}: onset {window.iloc[0]:.1f} C, 24 h mean {window.mean():.2f} C')
+
+
 def cooling(s):
     hours = pd.read_csv(data/'cooling_load_hours.csv')
     d = s.dropna(subset=['dB','H']).merge(hours,on=key+['event'],validate='1:1')
@@ -105,6 +119,7 @@ if __name__ == '__main__':
     s = pd.read_csv(data/'design_stages.csv')
     assert set(s.event) == set(events)
     recurrence(s)
+    outage_weather()
     cooling(s)
     demand()
     storage()

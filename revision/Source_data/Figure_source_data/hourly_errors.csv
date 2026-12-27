@@ -1,0 +1,13 @@
+group,model,period,CV
+T34,scaled,all,34.26759299989817
+T34,scaled,hot,54.83964556149802
+T34,same_weekhour,all,24.605615690781203
+T34,same_weekhour,hot,25.821853440143883
+T814,scaled,all,37.304138780191856
+T814,scaled,hot,52.58920083088349
+T814,same_weekhour,all,20.531724406965854
+T814,same_weekhour,hot,24.9346589111881
+PS,scaled,all,42.71204669740859
+PS,scaled,hot,78.76374365132067
+PS,same_weekhour,all,34.565221136575204
+PS,same_weekhour,hot,40.097469330011805

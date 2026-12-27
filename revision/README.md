@@ -11,7 +11,7 @@ The script verifies the simulation aggregates, recalculates stage scores and BER
     python -B revision/resilience_profiles.py
     python -B revision/Source_data/Plotting_code/Fig6.py
 
-The first command calculates component quartiles and weakest stages, neighbourhood means, the equal-area comparisons in Table S5c and floor contrasts in Table S5d. The second draws Fig. 6 as PNG and PDF with Matplotlib. Use Times New Roman for the published typography. Panel c uses two illustrative pairs of residential designs. The pair count uses **all** 480 residential designs, counting each unordered pair within a three-decimal BERI group once.
+The first command calculates component quartiles and weakest stages, neighbourhood means, the shares of residents and exposure in the lowest-scoring tenth of residential floor area, the equal-area comparisons in Table S5c and floor contrasts in Table S5d. The second draws Fig. 6 as PNG and PDF with Matplotlib. Use Times New Roman for the published typography. Panel c uses two illustrative pairs of residential designs. The pair count uses **all** 480 residential designs, counting each unordered pair within a three-decimal BERI group once.
 
 The eight events have 313 residential and 68 commercial designs with four scores in every event. In the 2022 event, 480 residential and 159 commercial designs have four scores. The grouped file area_profiles.csv combines components with the same use, neighbourhood and stage profile at ten decimal places. It gives counts, gross floor area in square metres, rated electricity in kWh, allocated residents and person-degree-hours. The comparison uses the fractional share of each tied area at the selection boundary. The full stock and the scored stock have different denominators. The windows.csv file gives whole-window electricity intensities and scored-area means.
 
@@ -20,6 +20,12 @@ For a local check of the grouped file, the two market areas and Moran’s I, add
 The legends in Fig. 5 identify building uses, the 15-minute power curves and three quantities mapped for each neighbourhood. To draw Figs. 4 and 5 from the local spatial archive, supply the folder containing the matching stock, building footprints, roads, housing market areas, use assignments, neighbourhood power series and windows table. Use the same release of all inputs. The local figure check assembles these in a temporary folder.
 
     python -B revision/Source_data/Plotting_code/Fig4_5.py PATH_TO_SPATIAL_ARCHIVE
+
+## Residential electricity comparisons (Section 3.2)
+
+    python -B revision/Source_data/Plotting_code/Fig3_6.py
+
+Fig. 3 uses aggregate monthly shares, seasonal household electricity (kWh per day) and hourly CVRMSE (%) for three staff housing supplies. The plotted summaries contain no individual meter readings. The household field comparison uses the seasonal totals and cooling shares in Table S2.
 
 ## Stage profiles, cooling service and recovery (Sections 3.5–3.7)
 
@@ -34,6 +40,7 @@ The plots use the published simulation summaries and write PNG and PDF files to 
 * **Fig. S8.** For each event and use, the bars bound the area-weighted mean by assigning zero or one to each missing stage. The dots use complete designs only.
 * **Fig. S15.** The script draws 64 sets of weights from a Dirichlet distribution with four unit parameters and seed 134. It calculates each design’s eight-event median under each set, then compares its rank with the equal-weight ranking. The lowest tenth contains 32 of 313 residential designs or seven of 68 commercial designs. Axis ranges differ between panels.
 
+* **Outage weather (Section 3.5).** `outage_temperatures.csv` contains the hourly dry-bulb inputs for the two outages in the paired tenement comparison. Select `temperature_c` from the corrected weather series at the 24 hourly timestamps starting at each Table S1 interruption, including the start and excluding restoration. The starts are 22 August 2017 at 13:00 and 26 July 2023 at 15:00 (Hong Kong time). The outdoor mean uses all 24 hours. The indoor median uses each design's occupied degree-hours above 32 °C divided by its occupied hours.
 * **Fig. 7 and Table S8b.** Panels a and b use all complete designs in 2022. Panel c uses the same complete designs across the eight heatwaves. Panel d follows the 14 residential designs in every lowest decile. Rows are sorted by floor position, operating design and household group. For each event, the mean absolute difference compares BERI in that event with the median of the other seven. The two median stage scores refer to the 14 designs only.
 * **Cooling at 70% capacity.** Join `cooling_load_hours.csv` to `design_stages.csv` by event, prototype, floor, operating design and household group. The column `hours_at_limit` counts requested hours at or above 70% of rated output during normal operation, weighted by conditioned zone area. Divide this value and the additional degree-hours `dB` by the corresponding requested hours `H`. The paired cooling sample contains 323 residential and 170 commercial designs with eight events each. Each design receives equal weight.
 * **Demand and timing.** In `event_demand.csv`, the default values use rated capacity. Limited values use 70% capacity. Peaks are 15 min means except for `hourly_peak_MW`. The education comparison removes educational buildings before finding the maximum. For events with a Sunday peak at 13:45 Hong Kong time, `education_change_pct` gives the change in mean educational demand between the hours beginning at 13:00 and 14:00. Other events have no entry for this comparison.

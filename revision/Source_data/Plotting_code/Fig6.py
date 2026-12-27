@@ -78,7 +78,7 @@ pairs = [(p.loc['res_private_highrise'],p.loc['res_village_house']), (q.iloc[0],
 for i,(pair,names) in enumerate(zip(pairs,[('Private high-rise','Village house'),('Tenement A','Tenement B')])):
     x = np.arange(4)*1.12+4.8*i
     c.text(.50*i+.005,1.11,'BERI %.3f' % pair[0].four_local,weight='bold',transform=c.transAxes,va='center')
-    for j,(row,name,color) in enumerate(zip(pair,names,['#5B9BD5','#FDAE6B'])):
+    for j,(row,name,color) in enumerate(zip(pair,names,['#66B2B7','#AD90C9'])):
         pos = .5*i+.112+j*.202
         c.add_patch(Rectangle((pos,1.08),.02,.06,fc=color,transform=c.transAxes,clip_on=False))
         c.text(pos+.027,1.11,name,transform=c.transAxes,va='center')

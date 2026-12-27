@@ -19,11 +19,11 @@ assert set(s.event) == set(years) and not s.duplicated(key + ['event']).any()
 mpl.rcParams.update({'xtick.direction':'in','ytick.direction':'in','font.family':'Times New Roman', 'font.size':13, 'pdf.fonttype':42,
                      'axes.spines.top':False, 'axes.spines.right':False, 'legend.frameon':False,
                      'axes.titlesize':14, 'axes.titleweight':'bold', 'axes.titlelocation':'left'})
-blue, coral = '#508fc2', '#df8065'
+outage, restored = '#8368A8', '#4B98A7'
 fig, axes = plt.subplots(2, 2, figsize=(10.6, 7.85),dpi=460, height_ratios=[1, 1.13])
 fig.subplots_adjust(left=.085, right=.992, bottom=.084, top=.953, wspace=.255, hspace=.39)
 c, d = axes[1]
-for j, (domain, name, colour) in enumerate([('R','Residential',blue), ('B','Commercial',coral)]):
+for j, (domain, name, colour) in enumerate([('R','Residential','#4B98A7'), ('B','Commercial','#8968A4')]):
     a = axes[0,j]
     part = s[s.domain == domain]
     ranks = part[part.event == 85][list('COR')].round(10).rank(pct=True)
@@ -32,7 +32,7 @@ for j, (domain, name, colour) in enumerate([('R','Residential',blue), ('B','Comm
     # Place the box edge between the last selected and the first unselected rank.
     cut=(k+0.5)/len(ranks)
     assert all((ranks<=cut).sum()==k)
-    for stage, marker, col, label in [('O','o',blue,'Outage'), ('R','^',coral,'Restoration')]:
+    for stage, marker, col, label in [('O','o',outage,'Outage'), ('R','^',restored,'Restoration')]:
         both=((ranks.C<=cut)&(ranks[stage]<=cut)).sum()
         a.scatter(ranks.C, ranks[stage], s=16, alpha=.68, marker=marker, color=col, lw=0, label=f"{label} ({both}/{k})")
     a.plot([0,1],[0,1],color='gray',ls=':',lw=1,zorder=0)
@@ -70,7 +70,7 @@ c.tick_params(axis='x', labelsize=11.5)
 c.grid(axis='y',lw=.5,color='.89')
 d.set_title('(d) Weakest stage in 14 tenement designs')
 d.imshow(matrix.eq('O').to_numpy(), aspect='auto', interpolation='nearest',
-         cmap=ListedColormap(['#acd3ee','#ffbc98']))
+         cmap=ListedColormap(['#C5E5DD','#CAB6DF']))
 for i, j in np.ndindex(matrix.shape):
     d.text(j,i,matrix.iat[i,j],ha='center',va='center',fontsize=10.2,color='#191919')
 d.set(xticks=range(8),xticklabels=list(years.values()),yticks=[2,9],
