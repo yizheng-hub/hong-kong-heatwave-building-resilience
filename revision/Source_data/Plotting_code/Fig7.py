@@ -70,7 +70,7 @@ c.tick_params(axis='x', labelsize=11.5)
 c.grid(axis='y',lw=.5,color='.89')
 d.set_title('(d) Weakest stage in 14 tenement designs')
 d.imshow(matrix.eq('O').to_numpy(), aspect='auto', interpolation='nearest',
-         cmap=ListedColormap(['#C5E5DD','#CAB6DF']))
+         cmap=ListedColormap(['#acd3ee','#ffbc98']))
 for i, j in np.ndindex(matrix.shape):
     d.text(j,i,matrix.iat[i,j],ha='center',va='center',fontsize=10.2,color='#191919')
 d.set(xticks=range(8),xticklabels=list(years.values()),yticks=[2,9],
