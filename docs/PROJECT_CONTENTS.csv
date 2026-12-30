@@ -1,5 +1,5 @@
 component,local_path,role,complete_local_root,github,reason_or_note
-resilience,revision/Source_data/Figure_source_data,Design scores and residential exposure inputs and summaries,yes,yes,See revision/README.md for reproduction commands
+resilience,result/figure_source_data,Design scores and residential exposure inputs and summaries,yes,yes,See docs/ANALYSIS.md for reproduction commands
 spatial_replay,local_workspace,Simulation records and spatial inputs,yes,no,Full replay requires the accompanying local archives
 source_inputs,data,Original/provider inputs including HK-BFETD HKO NASA POWER CMIP6 Census EMSD HKUST PolyU BCA CU-BEMS and NIST,yes,no,Large and/or provider-controlled; access identities are tracked in data/SOURCE_MANIFEST.csv
 source_derived,intermediate/source_derived,Prepared source-adjacent mappings and weather products,yes,no,Regenerable local intermediate

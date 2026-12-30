@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import subprocess
+import os
+import tempfile
 import sys
 
 from data_preparation.paths import project_paths
@@ -13,16 +15,38 @@ def main() -> int:
     parser.add_argument("--check-only", action="store_true", help="Validate inputs without drawing figures")
     parser.add_argument("--full-local", action="store_true", help="Verify the complete local raw/runtime inventory")
     parser.add_argument("--report", help="Optional JSON validation report path, relative to the project root")
+    parser.add_argument("--legacy", action="store_true", help="Run the original 23-figure notebook")
+    parser.add_argument("--figures", action="store_true", help="Render the eight figures with public inputs")
     args = parser.parse_args()
 
     paths = project_paths()
+    if args.figures and (args.check_only or args.legacy or args.full_local or args.report):
+        parser.error("--figures is for the published analysis and cannot be combined with validation-only options")
+    if not (args.legacy or args.full_local or args.report):
+        subprocess.run([sys.executable, "-B", paths.root / "src/run_analysis.py", "--published"], check=True)
+        if args.figures:
+            for script in ("Fig3", "Fig6", "Fig7", "Fig8", "S25", "S3_17"):
+                command = [sys.executable, "-B", paths.root / "plot" / (script + ".py")]
+                if script == "S3_17":
+                    command.append("--published")
+                work = paths.intermediate / "beri"
+                work.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(dir=work) as scratch:
+                    env = dict(os.environ, TMPDIR=scratch, TMP=scratch, TEMP=scratch, MPLBACKEND="Agg")
+                    subprocess.run(command, cwd=paths.root, env=env, check=True)
+            for stem in ("Fig3", "Fig6", "Fig7", "Fig8", "S8", "S10", "S15", "S25"):
+                for suffix in (".png", ".pdf"):
+                    path = paths.figures / "beri" / (stem + suffix)
+                    if not path.is_file() or not path.stat().st_size:
+                        raise FileNotFoundError(path)
+        return 0
     validation = [sys.executable, str(paths.root / "src" / "check_inputs.py")]
     if args.full_local:
         validation.append("--full-local")
     if args.report:
         validation.extend(["--report", args.report])
     subprocess.run(validation, check=True)
-    if args.check_only:
+    if args.check_only or not args.legacy:
         return 0
 
     paths.figures.mkdir(parents=True, exist_ok=True)

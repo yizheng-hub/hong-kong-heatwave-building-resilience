@@ -1,6 +1,10 @@
-# Earlier release: results
+# Analysis results
 
-See the [analysis guide](../revision/README.md) for the current BERI and population exposure calculations.
+The [current inputs](figure_source_data/design_stages.csv) contain one row per representative design and heatwave. The four additional events use [a compact residential table](figure_source_data/supplementary_design_cases.csv.gz). See the [analysis guide](../docs/ANALYSIS.md) for sample definitions and commands. The optional table scripts write to analysis/beri/ and analysis/screening/.
+
+## Earlier release
+
+See the [analysis guide](../docs/ANALYSIS.md) for the current BERI and population exposure calculations.
 
 - `building_event_outcomes/` contains one accepted building-level Parquet table for each of the eight assessment events.
 - `analysis/` contains cross-event, city, recovery and screening summaries.

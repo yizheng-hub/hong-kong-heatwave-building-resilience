@@ -1,4 +1,4 @@
-"""Run the complete solver-free analysis from preserved simulation evidence.
+"""Reproduce the published analysis by default. Use --archive for the earlier local study.
 
 This entry point never compiles or launches EnergyPlus.  It consumes the
 verified Open6, lockbox and mechanism run directories already present under
@@ -9,11 +9,27 @@ a new, initially empty result directory.
 from __future__ import annotations
 
 import argparse
+import subprocess
+import sys
 import json
 import os
 import shutil
 import time
 from pathlib import Path
+
+def run_published():
+    """Recompute the four stages, recurrence, matched pairs and city summaries."""
+    folder = Path(__file__).resolve().parent / "analysis"
+    for script in ("reproduce", "cross_event_checks", "resilience_profiles",
+                   "stage_diagnostics", "utility_comparison"):
+        subprocess.run([sys.executable, "-B", str(folder / (script + ".py"))], check=True)
+    return 0
+
+
+# Keep imports for the local simulation archive out of the portable workflow.
+if __name__ == "__main__" and sys.argv[1:] in ([], ["--published"]):
+    raise SystemExit(run_published())
+
 
 import pandas as pd
 
@@ -195,6 +211,7 @@ def materialize_existing_mechanisms(config: dict) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", action="store_true", help="Use the earlier simulation archive")
     parser.add_argument(
         "--config",
         type=Path,

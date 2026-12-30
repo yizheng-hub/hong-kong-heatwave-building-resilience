@@ -1,0 +1,15 @@
+supplier,area,period,energy_GWh
+CLP,CLP,Jan-Mar,1791
+CLP,CLP,Jan-Jun,4216
+CLP,CLP,Jan-Sep,7836
+CLP,CLP,Jan-Dec,9929
+HK Electric,CW,H1,235
+HK Electric,CW,H2,312
+HK Electric,E,H1,372
+HK Electric,E,H2,564
+HK Electric,S,H1,216
+HK Electric,S,H2,304
+HK Electric,W,H1,157
+HK Electric,W,H2,223
+HK Electric,Lamma,H1,8
+HK Electric,Lamma,H2,10

@@ -1,6 +1,6 @@
 # Earlier release: workflow
 
-For the current scoring method and residential exposure data, see the [analysis guide](../revision/README.md).
+For the current scoring method and residential exposure data, see the [analysis guide](../docs/ANALYSIS.md).
 
 ## Scientific data flow
 
@@ -18,7 +18,7 @@ For the current scoring method and residential exposure data, see the [analysis 
 ### Analysis and figures for the earlier inventory
 
 ```bash
-python src/run_pipeline.py
+python src/run_pipeline.py --legacy
 ```
 
 This is the normal GitHub workflow. It invokes EnergyPlus zero times and regenerates all 23 PNG figures from accepted derived inputs.
@@ -26,7 +26,7 @@ This is the normal GitHub workflow. It invokes EnergyPlus zero times and regener
 ### Complete local-root verification
 
 ```bash
-python src/run_pipeline.py --check-only --full-local --report docs/audit/UNIFIED_PROJECT_VALIDATION.json
+python src/run_pipeline.py --legacy --check-only --full-local --report docs/audit/UNIFIED_PROJECT_VALIDATION.json
 ```
 
 This also invokes EnergyPlus zero times. It verifies the full local scientific record, including exact hashes from the final production receipt and minimum inventories for original inputs, compiled physical inputs, solver outputs, unpacked accepted results and the pinned runtime.

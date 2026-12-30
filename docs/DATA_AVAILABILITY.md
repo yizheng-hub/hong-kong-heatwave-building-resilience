@@ -2,7 +2,7 @@
 
 ## Building resilience and residential exposure
 
-The [analysis inputs](../revision/Source_data/Figure_source_data/) include design-level aggregates across eight events, eligible 2022 component scores without spatial identifiers, simulated room occupancy and temperature for the four complete residential outages, and population weights grouped by building type and floor position. The [analysis guide](../revision/README.md) describes how to reproduce the scores and the exposure comparison. Recreating individual spatial layers and the full set of figures requires the local project data.
+The [analysis inputs](../result/figure_source_data/) include design-level aggregates across eight events, eligible 2022 component scores without spatial identifiers, simulated room occupancy and temperature for the four complete residential outages, and population weights grouped by building type and floor position. The [analysis guide](../docs/ANALYSIS.md) describes how to reproduce the scores and the exposure comparison. Recreating individual spatial layers and the full set of figures requires the local project data.
 
 ## Earlier release
 

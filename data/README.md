@@ -10,3 +10,7 @@ The repository records every required source in `SOURCE_MANIFEST.csv`. In the co
 Generated source-adjacent mappings and prepared weather products are under `../intermediate/source_derived/`. Prepared boundaries and simplified roads used by the figures are under `../intermediate/spatial/`. Accepted simulation outcomes and panel data are under `../result/`; final PNG files are under `../output/`.
 
 Provider identity and redistribution conditions are summarized in `../docs/SOURCE_AND_LICENSES.csv`. The repository's MIT licence applies to code, not to third-party data.
+
+## Residential electricity sales
+
+[Reported residential sales](energy/SOURCE_residential_sales_2023.csv) are in GWh. CLP reports cumulative totals through March, June, September and December. HK Electric reports half-year sales by district. Table S14 compares the shares derived from these data with modelled household loads. See [the source notes](../docs/ANALYSIS.md) and the supplier references in the supplement.

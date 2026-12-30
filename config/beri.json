@@ -1,0 +1,27 @@
+{
+  "designs": 650,
+  "historical_events": [
+    49,
+    52,
+    54,
+    58,
+    66,
+    68,
+    85,
+    90
+  ],
+  "additional_events": {
+    "59": "Jun 2015",
+    "61": "Jun 2016",
+    "65": "Jul 2017",
+    "79": "May 2021"
+  },
+  "score_tolerance": 0.005,
+  "stages": [
+    "N",
+    "C",
+    "O",
+    "R"
+  ],
+  "rank_decimals": 10
+}
