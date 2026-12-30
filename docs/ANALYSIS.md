@@ -84,6 +84,18 @@ At each 15-minute interval, multiply the temperature excess above 32 °C in each
 
 For the area-weighted comparison, the occupied living room and bedroom contribute 44/82 and 38/82 of their degree-hours, respectively. Average these values using household weights within each group and apply the same spatial population allocation. Building DH32 and BERI retain their area-based room weights throughout.
 
+### Population allocation (Section S12)
+
+    python -B src/analysis/population_sensitivity.py
+
+The script compares two allocations of the 2021 Census population. Both retain the census total in each Small Subunit Group (SSUG) with eligible housing. Both use residential space on residential land first. Where an SSUG has no such space, both use all compatible residential space there. The same 3,976 people in three groups with no eligible housing remain unallocated. Neighbourhood boundaries can cut across SSUGs, so the populations within those boundaries can change slightly.
+
+The main allocation uses residential floor area. The alternative uses represented households multiplied by mean household size for each dwelling type and floor position. The number of households in a residential layer is proportional to mapped area divided by prototype area within each of three housing classes. The 2023 totals are 824,300 for public rental, 420,500 for subsidised sale and 1,430,500 for private housing. The private class combines high-rises, older tenements and village houses. The four outage simulations and the exposure per resident in each type and floor position are fixed.
+
+The public inputs are the original weights and the alternative weights in `resident_weights_households.csv`, aggregated by study area, dwelling type and floor position. The script recomputes the four events from room trajectories and checks both allocations against `population_sensitivity.csv`. The last two columns give exposure per resident (K·h) and total exposure (person·K·h).
+
+To reconstruct the alternative weights from local spatial inputs, call `household_weights(layers, census, designs, rooms)` in the same module. Each residential layer has a type and floor key (`cell`), SSUG (`ssug`), study area (`region`), land-use code (`land_code`, residential codes 1–3) and household count (`hh`). Use a Series indexed by SSUG for census counts, the design stage table for designs and the room occupancy archive for rooms. The function checks that each assigned SSUG total is preserved.
+
 ## Building design scores
 
 result/figure_source_data/design_stages.csv contains 650 designs across eight events. R denotes residential designs and B commercial designs. The design key is pid, floor, slot and arm. Area and household weights are separate. B and B+dB are rated and reduced-capacity thermal deficits over requested hours H. DH32 and S are outage and restoration deficits over Hocc and hR respectively. Each stage uses 1/(1+D/1 K) with D in kelvin. A complete four_local score averages N, C, O and R. Missing scores remain missing.

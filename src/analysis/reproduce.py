@@ -7,6 +7,7 @@ import json
 import numpy as np
 import pandas as pd
 from residential_exposure import verify
+from population_sensitivity import verify_population
 
 if not __debug__:
     raise RuntimeError("Run without -O")
@@ -54,3 +55,4 @@ np.testing.assert_allclose(a[settings["stages"]].mean(axis=1),a.BERI,rtol=1e-10,
 print("2022 scored components",len(a))
 
 verify()
+verify_population()
