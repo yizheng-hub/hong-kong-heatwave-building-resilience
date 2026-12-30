@@ -6,6 +6,14 @@ From the repository root, use Python 3.11 or later with NumPy and pandas.
 
 The script verifies the simulation aggregates, recalculates stage scores and BERI, checks persistent low scores and identifies changes in the weakest stage. Its pairwise overlap summarises all 28 event pairs. The stability analysis in the detailed tables compares each event with the median of the other seven.
 
+## Design comparisons across heatwaves (Sections 3.4–3.7 and S15–S16)
+
+    python -B revision/Research_analysis/BERI218/cross_event_checks.py
+
+The script uses the published stage summaries and `Source_data/Figure_source_data/supplementary_design_cases.csv.gz`. It checks the eight-event rankings, the four additional heatwaves in Table S17, household routines, outage schedules and cooling capacity. It reads summary data only and requires no EnergyPlus runs.
+
+The matched comparison uses the same housing type, floor position and household group with an absolute difference in unrounded BERI of at most 0.005. Fig. 6c uses a separate comparison based on scores rounded to three decimals. Table S17 uses the same 59 designs for both historical rankings and shares the six places equally among seven tied designs in the grouped ranking.
+
 ## Building and neighbourhood results (Sections 3.3–3.5)
 
     python -B revision/resilience_profiles.py
